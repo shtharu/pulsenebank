@@ -3355,4 +3355,22 @@ html body #page-wallet .wallet-card-list .wallet-card .wallet-barcode-fallback {
 }
 </style>
 
+
+<style id="pulse-delete-confirm-layer-priority">
+/* Диалог удаления должен перекрывать карточки, формы и остальные модальные окна */
+html body #deleteConfirm {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  isolation: isolate !important;
+}
+html body #deleteConfirm.open {
+  display: grid !important;
+}
+html body #deleteConfirm .delete-confirm-card {
+  position: relative !important;
+  z-index: 1 !important;
+}
+</style>
+
 </body></html>
