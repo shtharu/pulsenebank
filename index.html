@@ -3523,7 +3523,7 @@ html body #page-wallet .wallet-deck-card.is-raised {
 #page-wallet .wallet-deck-card{
  position:relative!important;top:auto!important;left:auto!important;
  display:flex!important;width:70%!important;max-width:390px!important;
- margin:0 auto calc(-0.42 * min(70%,390px))!important;transform:translateY(0) scale(1)!important;
+ margin:0 auto -29.4%!important;transform:translateY(0) scale(1)!important;
  transform-origin:top center!important;z-index:calc(100 + var(--deck-order))!important;
  border:1px solid rgba(255,255,255,.13)!important;border-radius:17px!important;
  box-shadow:0 8px 20px rgba(20,38,28,.16)!important;
@@ -3554,10 +3554,15 @@ html body #page-wallet .wallet-deck-card.is-raised {
  #page-wallet .wallet-intro p{max-width:235px;font-size:11px!important}
  #page-wallet .wallet-add{min-height:42px!important;padding:0 11px!important;font-size:11px!important;flex:0 0 auto}
  #page-wallet .wallet-tools{margin-bottom:10px!important}
- #page-wallet .wallet-deck-card{width:70%!important;margin-bottom:calc(-0.42 * min(70%,390px))!important}
+ #page-wallet .wallet-deck-card{width:70%!important;margin-bottom:-29.4%!important}
 }
 @media(prefers-reduced-motion:reduce){
  #page-wallet .wallet-deck-card{transition:none!important}
 }
+</style>
+<style id="pulse-wallet-tablet-overlap-fix">
+/* Одинаковая глубина стопки на телефонах и планшетах, включая старые правила с повышенной специфичностью. */
+html body #page-wallet .wallet-deck-card:not(:last-child){margin-bottom:-29.4%!important}
+html body #page-wallet .wallet-deck-card:last-child{margin-bottom:0!important}
 </style>
 </body></html>
