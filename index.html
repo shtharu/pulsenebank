@@ -2250,7 +2250,7 @@ async function assistantVoice(){
 }
 function clearAIChat(){aiPrevQuery='';$('aiMessages').innerHTML='<div class="ai-welcome"><b>Начнём заново.</b>Спроси про баланс, расходы, долги, бюджет, цели или платежи.</div>'}
 function toggleAssistant(){$('assistantPanel').classList.toggle('open');if($('assistantPanel').classList.contains('open'))setTimeout(()=>$('aiQuestion').focus(),80)}
-$('assistantFab').onclick=()=>{if(!$('assistantPanel').classList.contains('open'))toggleAssistant();};if('speechSynthesis'in window){window.speechSynthesis.onvoiceschanged=refreshAssistantVoices;setTimeout(refreshAssistantVoices,300)}
+if('speechSynthesis'in window){window.speechSynthesis.onvoiceschanged=refreshAssistantVoices;setTimeout(refreshAssistantVoices,300)}
 $('aiQuestion').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();askAssistant()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(currentPage==='assistant')go('home');else $('assistantPanel').classList.remove('open')}});
 
