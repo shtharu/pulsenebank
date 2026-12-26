@@ -2673,7 +2673,7 @@ function loyaltyCards(){if(!Array.isArray(db.loyaltyCards))db.loyaltyCards=[];re
 function loyaltyMask(value){let v=String(value||'').trim();return v.length>18?'•••• '+v.slice(-6):v||'Номер не указан'}
 let selectedLoyaltyDeckCardId=null;
 function handleLoyaltyDeckCard(id,button){
- if(selectedLoyaltyDeckCardId===Number(id)){selectedLoyaltyDeckCardId=null;button?.setAttribute('aria-pressed','false');openLoyaltyDetail(id);return}
+ if(selectedLoyaltyDeckCardId===Number(id)){selectedLoyaltyDeckCardId=null;button?.classList.remove('is-raised');button?.setAttribute('aria-pressed','false');openLoyaltyDetail(id);return}
  document.querySelectorAll('#page-wallet .wallet-deck-card.is-raised').forEach(card=>{card.classList.remove('is-raised');card.setAttribute('aria-pressed','false')});
  selectedLoyaltyDeckCardId=Number(id);
  button.classList.add('is-raised');
@@ -3565,6 +3565,8 @@ html body #page-wallet .wallet-deck-card.is-raised {
 /* Одинаковая глубина стопки на телефонах и планшетах, включая старые правила с повышенной специфичностью. */
 html body #page-wallet .wallet-deck-card:not(:last-child){margin-bottom:-29.4%!important}
 html body #page-wallet .wallet-deck-card:last-child{margin-bottom:0!important}
+/* Выдвинутая карта получает место в потоке: следующие карты уходят ниже и остаются доступными для нажатия. */
+html body #page-wallet .wallet-deck-card.is-raised:not(:last-child){margin-bottom:0!important;}
 </style>
 <style id="pulse-wallet-stage-scroll-area">
 html body #page-wallet .wallet-deck-stage{
