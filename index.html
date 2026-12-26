@@ -3266,4 +3266,40 @@ html body #page-wallet .wallet-barcode-fallback {
 }
 </style>
 
+
+<style id="pulse-barcode-detail-proportions">
+/* В окне карты штрихкод сохраняет исходные пропорции SVG и не растягивается по высоте */
+html body .wallet-detail-art .wallet-barcode--on-card {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  flex: 0 0 auto !important;
+  margin: 4px 0 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+}
+html body .wallet-detail-art .wallet-barcode--on-card svg {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 96px !important;
+  aspect-ratio: auto !important;
+  preserveAspectRatio: xMidYMid meet;
+}
+html body .wallet-detail-art .wallet-barcode--on-card svg .barcode-bg {
+  fill: transparent !important;
+  opacity: 0 !important;
+}
+html body .wallet-detail-art .wallet-barcode--on-card svg .barcode-bar,
+html body .wallet-detail-art .wallet-barcode--on-card svg .barcode-number {
+  fill: #f0f5ef !important;
+}
+</style>
+
 </body></html>
