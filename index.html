@@ -2671,7 +2671,13 @@ render();applySettings();startEntryFlow();
 /* Пульс — локальный кошелёк скидочных и бонусных карт */
 function loyaltyCards(){if(!Array.isArray(db.loyaltyCards))db.loyaltyCards=[];return db.loyaltyCards}
 function loyaltyMask(value){let v=String(value||'').trim();return v.length>18?'•••• '+v.slice(-6):v||'Номер не указан'}
-function openLoyaltyDeckCard(id){openLoyaltyDetail(id)}
+let selectedLoyaltyDeckCardId=null;
+function handleLoyaltyDeckCard(id,button){
+ if(selectedLoyaltyDeckCardId===Number(id)){selectedLoyaltyDeckCardId=null;openLoyaltyDetail(id);return}
+ document.querySelectorAll('#page-wallet .wallet-deck-card.is-raised').forEach(card=>card.classList.remove('is-raised'));
+ selectedLoyaltyDeckCardId=Number(id);
+ button.classList.add('is-raised');
+}
 function renderLoyaltyCards(){
  const host=$('loyaltyCardList');if(!host)return;
  const q=String($('loyaltySearch')?.value||'').trim().toLowerCase();
@@ -2679,7 +2685,7 @@ function renderLoyaltyCards(){
  const rows=all.filter(c=>(String(c.name||'')+' '+String(c.code||'')+' '+String(c.note||'')).toLowerCase().includes(q));
  $('loyaltyCount').textContent=all.length+' '+(all.length===1?'карта':all.length>=2&&all.length<=4?'карты':'карт');
  if(!rows.length){host.innerHTML=all.length?'<div class="wallet-empty"><div class="wallet-empty-mark">⌕</div><b>Ничего не найдено</b><p>Попробуй изменить запрос.</p></div>':'<div class="wallet-empty"><div class="wallet-empty-mark">▤</div><b>Здесь пока пусто</b><p>Добавь скидочную или бонусную карту — она всегда будет под рукой.</p><button class="btn primary" onclick="openLoyaltyForm()">Добавить первую карту</button></div>';return}
- const cards=rows.map((c,i)=>'<button type="button" class="wallet-card wallet-deck-card" style="--deck-order:'+i+'" onclick="openLoyaltyDeckCard('+Number(c.id)+')"><span class="wallet-card-top"><span class="wallet-brand"><span class="wallet-brand-mark">'+(c.photo?'<img src="'+c.photo+'" alt="">':esc(String(c.name||'?').trim().slice(0,1).toUpperCase()))+'</span><span class="wallet-brand-copy"><b>'+esc(c.name)+'</b><small>'+esc(c.kind==='dynamic'?'Динамическая карта':'Скидочная карта')+'</small></span></span><span class="wallet-card-type">'+(c.kind==='dynamic'?'APP':'CARD')+'</span></span>'+(c.kind==='dynamic'?'':'<span class="wallet-card-number">'+esc(loyaltyMask(c.code))+'</span>'+loyaltyBarcodeSvg(c.code,c.barcodeFormat,true))+'<span class="wallet-card-bottom"><span class="wallet-card-hint">'+(c.kind==='dynamic'?'Открыть приложение':'Открыть ›')+'</span></span></button>').join('');
+ const cards=rows.map((c,i)=>'<button type="button" class="wallet-card wallet-deck-card" style="--deck-order:'+i+'" onclick="handleLoyaltyDeckCard('+Number(c.id)+',this)"><span class="wallet-card-top"><span class="wallet-brand"><span class="wallet-brand-mark">'+(c.photo?'<img src="'+c.photo+'" alt="">':esc(String(c.name||'?').trim().slice(0,1).toUpperCase()))+'</span><span class="wallet-brand-copy"><b>'+esc(c.name)+'</b><small>'+esc(c.kind==='dynamic'?'Динамическая карта':'Скидочная карта')+'</small></span></span><span class="wallet-card-type">'+(c.kind==='dynamic'?'APP':'CARD')+'</span></span>'+(c.kind==='dynamic'?'':'<span class="wallet-card-number">'+esc(loyaltyMask(c.code))+'</span>'+loyaltyBarcodeSvg(c.code,c.barcodeFormat,true))+'<span class="wallet-card-bottom"><span class="wallet-card-hint">'+(c.kind==='dynamic'?'Открыть приложение':'Открыть ›')+'</span></span></button>').join('');
  host.innerHTML='<div class="wallet-deck" aria-label="Список скидочных карт"><div class="wallet-deck-stage" aria-label="Прокручиваемый список карт">'+cards+'</div><div class="wallet-deck-hint">Прокручивай список вверх и вниз, как ленту</div></div>';
 }
 function closeLoyaltyDialog(){document.getElementById('loyaltyOverlay')?.remove()}
@@ -3467,6 +3473,22 @@ html body #page-wallet .wallet-deck-card {
 html body #page-wallet .wallet-deck-card:last-child {margin-bottom:0!important}
 html body #page-wallet .wallet-deck-hint {
  margin-top:8px;color:var(--muted);font-size:10px;text-align:center;
+}
+@media(prefers-reduced-motion:reduce){
+ html body #page-wallet .wallet-deck-card{transition:none!important}
+}
+</style>
+<style id="pulse-wallet-two-step-card-open">
+/* Первое нажатие выдвигает карту, второе открывает её детали. */
+html body #page-wallet .wallet-deck-card {
+ position:relative!important;
+ transition:transform .22s cubic-bezier(.2,.75,.25,1),box-shadow .22s ease!important;
+ transform:translateY(0) scale(1)!important;
+}
+html body #page-wallet .wallet-deck-card.is-raised {
+ z-index:1000!important;
+ transform:translateY(-13px) scale(1.025)!important;
+ box-shadow:0 16px 32px rgba(20,40,28,.28)!important;
 }
 @media(prefers-reduced-motion:reduce){
  html body #page-wallet .wallet-deck-card{transition:none!important}
