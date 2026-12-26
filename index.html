@@ -3407,4 +3407,32 @@ html body .wallet-detail-art .wallet-barcode--on-card .wallet-barcode-fallback {
 }
 </style>
 
+
+<style id="pulse-loyalty-list-barcode-balanced-size">
+/* В списке карт уменьшаем штрихкод до компактного размера; окно подробностей не затрагиваем */
+html body #page-wallet .wallet-card-list .wallet-card .wallet-barcode--on-card {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:62px!important;
+  min-height:62px!important;
+  max-height:62px!important;
+  margin:4px auto 0!important;
+  padding:0!important;
+  overflow:hidden!important;
+}
+html body #page-wallet .wallet-card-list .wallet-card .wallet-barcode--on-card svg {
+  display:block!important;
+  width:100%!important;
+  height:62px!important;
+  min-height:62px!important;
+  max-height:62px!important;
+  margin:0 auto!important;
+}
+html body #page-wallet .wallet-card-list .wallet-card .wallet-barcode-fallback {
+  text-align:center!important;
+}
+</style>
+
 </body></html>
