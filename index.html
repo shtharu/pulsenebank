@@ -3513,11 +3513,12 @@ html body #page-wallet .wallet-deck-card.is-raised {
 #page-wallet .wallet-card-list{display:block!important}
 #page-wallet .wallet-deck{width:100%;display:flex;flex-direction:column;align-items:center}
 #page-wallet .wallet-deck-stage{
- position:relative;width:100%;height:auto!important;max-height:65vh!important;
+ position:relative;width:100%;height:65vh!important;min-height:300px!important;max-height:65vh!important;
  display:block;overflow-y:auto!important;overflow-x:hidden!important;
  overscroll-behavior-y:contain;touch-action:pan-y!important;
  -webkit-overflow-scrolling:touch;scrollbar-width:thin;
- padding:3px 0 20px!important;box-sizing:border-box;
+ /* Запас прокрутки сохраняется и при небольшом количестве карт. */
+ padding:3px 0 65vh!important;box-sizing:border-box;
 }
 #page-wallet .wallet-deck-card{touch-action:pan-y!important;}
 #page-wallet .wallet-deck-card{
@@ -3564,5 +3565,11 @@ html body #page-wallet .wallet-deck-card.is-raised {
 /* Одинаковая глубина стопки на телефонах и планшетах, включая старые правила с повышенной специфичностью. */
 html body #page-wallet .wallet-deck-card:not(:last-child){margin-bottom:-29.4%!important}
 html body #page-wallet .wallet-deck-card:last-child{margin-bottom:0!important}
+</style>
+<style id="pulse-wallet-stage-scroll-area">
+html body #page-wallet .wallet-deck-stage{
+ height:65vh!important;min-height:300px!important;max-height:65vh!important;
+ padding-bottom:65vh!important;
+}
 </style>
 </body></html>
