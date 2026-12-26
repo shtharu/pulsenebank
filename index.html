@@ -2671,7 +2671,7 @@ render();applySettings();startEntryFlow();
 /* Пульс — локальный кошелёк скидочных и бонусных карт */
 function loyaltyCards(){if(!Array.isArray(db.loyaltyCards))db.loyaltyCards=[];return db.loyaltyCards}
 function loyaltyMask(value){let v=String(value||'').trim();return v.length>18?'•••• '+v.slice(-6):v||'Номер не указан'}
-let loyaltyDeckIndex=0,loyaltyDeckCount=0,loyaltyDeckStartX=0,loyaltyDeckStartY=0,loyaltyDeckSuppressClick=false;
+let loyaltyDeckIndex=0,loyaltyDeckCount=0,loyaltyDeckStartY=0,loyaltyDeckSuppressClick=false;
 function loyaltyDeckStep(direction){
  if(loyaltyDeckCount<2)return;
  loyaltyDeckIndex=(loyaltyDeckIndex+direction+loyaltyDeckCount)%loyaltyDeckCount;
@@ -2679,14 +2679,14 @@ function loyaltyDeckStep(direction){
 }
 function loyaltyDeckPointerDown(event){
  if(event.pointerType==='mouse'&&event.button!==0)return;
- loyaltyDeckStartX=event.clientX;loyaltyDeckStartY=event.clientY;loyaltyDeckSuppressClick=false;
+ loyaltyDeckStartY=event.clientY;loyaltyDeckSuppressClick=false;
 }
 function loyaltyDeckPointerUp(event){
- const dx=event.clientX-loyaltyDeckStartX,dy=event.clientY-loyaltyDeckStartY;
- if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.15){
+ const dy=event.clientY-loyaltyDeckStartY;
+ if(Math.abs(dy)>38){
   loyaltyDeckSuppressClick=true;
-  loyaltyDeckStep(dx<0?1:-1);
-  setTimeout(()=>{loyaltyDeckSuppressClick=false},280);
+  loyaltyDeckStep(dy<0?1:-1);
+  setTimeout(()=>{loyaltyDeckSuppressClick=false},320);
  }
 }
 function openLoyaltyDeckCard(id){
@@ -2703,7 +2703,7 @@ function renderLoyaltyCards(){
  loyaltyDeckCount=rows.length;loyaltyDeckIndex=((loyaltyDeckIndex%rows.length)+rows.length)%rows.length;
  const deck=rows.map((_,i)=>rows[(loyaltyDeckIndex+i)%rows.length]);
  const cards=deck.map((c,i)=>'<button type="button" class="wallet-card wallet-deck-card" style="--deck-depth:'+Math.min(i,2)+'" '+(i===0?'onclick="openLoyaltyDeckCard('+Number(c.id)+')"':'tabindex="-1" aria-hidden="true"')+'><span class="wallet-card-top"><span class="wallet-brand"><span class="wallet-brand-mark">'+(c.photo?'<img src="'+c.photo+'" alt="">':esc(String(c.name||'?').trim().slice(0,1).toUpperCase()))+'</span><span class="wallet-brand-copy"><b>'+esc(c.name)+'</b><small>'+esc(c.kind==='dynamic'?'Динамическая карта':'Скидочная карта')+'</small></span></span><span class="wallet-card-type">'+(c.kind==='dynamic'?'APP':'CARD')+'</span></span>'+(c.kind==='dynamic'?'':'<span class="wallet-card-number">'+esc(loyaltyMask(c.code))+'</span>'+loyaltyBarcodeSvg(c.code,c.barcodeFormat,true))+'<span class="wallet-card-bottom"><span class="wallet-card-hint">'+(c.kind==='dynamic'?'Открыть приложение':'Открыть ›')+'</span></span></button>').join('');
- host.innerHTML='<div class="wallet-deck" aria-label="Стопка скидочных карт"><div class="wallet-deck-stage" onpointerdown="loyaltyDeckPointerDown(event)" onpointerup="loyaltyDeckPointerUp(event)" onpointercancel="loyaltyDeckPointerUp(event)">'+cards+'</div><div class="wallet-deck-controls"><button type="button" class="wallet-deck-arrow" aria-label="Предыдущая карта" onclick="loyaltyDeckStep(-1)" '+(rows.length<2?'disabled':'')+'>‹</button><span class="wallet-deck-position">'+(loyaltyDeckIndex+1)+' из '+rows.length+'</span><button type="button" class="wallet-deck-arrow" aria-label="Следующая карта" onclick="loyaltyDeckStep(1)" '+(rows.length<2?'disabled':'')+'>›</button></div><div class="wallet-deck-hint">Листай карты свайпом или стрелками</div></div>';
+ host.innerHTML='<div class="wallet-deck" aria-label="Стопка скидочных карт"><div class="wallet-deck-stage" onpointerdown="loyaltyDeckPointerDown(event)" onpointerup="loyaltyDeckPointerUp(event)" onpointercancel="loyaltyDeckPointerUp(event)">'+cards+'</div><div class="wallet-deck-controls"><button type="button" class="wallet-deck-arrow" aria-label="Предыдущая карта" onclick="loyaltyDeckStep(-1)" '+(rows.length<2?'disabled':'')+'>‹</button><span class="wallet-deck-position">'+(loyaltyDeckIndex+1)+' из '+rows.length+'</span><button type="button" class="wallet-deck-arrow" aria-label="Следующая карта" onclick="loyaltyDeckStep(1)" '+(rows.length<2?'disabled':'')+'>›</button></div><div class="wallet-deck-hint">Проведи вверх или вниз, чтобы листать карты</div></div>';
 }
 function closeLoyaltyDialog(){document.getElementById('loyaltyOverlay')?.remove()}
 function openLoyaltyForm(id){
@@ -3462,48 +3462,28 @@ html body #page-wallet .wallet-card-list .wallet-card .wallet-barcode-fallback {
 
 
 <style id="pulse-loyalty-card-deck">
-/* Компактная стопка скидочных карт с переключением свайпом */
-html body #page-wallet .wallet-card-list {
- display:block!important;
-}
+/* Стопка скидочных карт: видимые края уходят сверху вниз, листание вертикальное */
+html body #page-wallet .wallet-card-list {display:block!important}
 html body #page-wallet .wallet-deck {
- width:100%;
- display:flex;
- flex-direction:column;
- align-items:center;
+ width:100%;display:flex;flex-direction:column;align-items:center;
 }
 html body #page-wallet .wallet-deck-stage {
- position:relative;
- width:100%;
- height:clamp(190px,55vw,278px);
- display:block;
- overflow:hidden;
- touch-action:pan-y;
- user-select:none;
- -webkit-user-select:none;
+ position:relative;width:100%;height:clamp(205px,58vw,292px);
+ display:block;overflow:hidden;touch-action:none;
+ user-select:none;-webkit-user-select:none;
 }
 html body #page-wallet .wallet-deck-card {
- position:absolute!important;
- top:0!important;
- left:50%!important;
- width:70%!important;
- max-width:390px!important;
- margin:0!important;
- transform:translateX(-50%) translateY(calc(var(--deck-depth)*10px)) scale(calc(1 - var(--deck-depth)*.035))!important;
+ position:absolute!important;top:0!important;left:50%!important;
+ width:70%!important;max-width:390px!important;margin:0!important;
+ transform:translateX(-50%) translateY(calc(var(--deck-depth)*13px)) scale(calc(1 - var(--deck-depth)*.025))!important;
  transform-origin:top center!important;
  z-index:calc(5 - var(--deck-depth))!important;
- transition:transform .28s cubic-bezier(.2,.75,.25,1),filter .28s ease!important;
+ transition:transform .32s cubic-bezier(.2,.75,.25,1),filter .32s ease!important;
  box-shadow:0 9px 24px rgba(20,40,28,.2)!important;
 }
-html body #page-wallet .wallet-deck-card[aria-hidden="true"] {
- pointer-events:none!important;
-}
+html body #page-wallet .wallet-deck-card[aria-hidden="true"] {pointer-events:none!important}
 html body #page-wallet .wallet-deck-controls {
- display:flex;
- align-items:center;
- justify-content:center;
- gap:22px;
- margin-top:1px;
+ display:flex;align-items:center;justify-content:center;gap:22px;margin-top:1px;
 }
 html body #page-wallet .wallet-deck-arrow {
  width:34px;height:30px;border:1px solid var(--line);border-radius:9px;
