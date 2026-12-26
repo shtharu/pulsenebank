@@ -3574,4 +3574,13 @@ html body #page-wallet .wallet-deck-stage{
  padding-bottom:65vh!important;
 }
 </style>
+<style id="pulse-wallet-downward-selection">
+/* Выбранная карта остаётся на месте, карты после неё раскрываются вниз. */
+html body #page-wallet .wallet-deck-card.is-raised{
+ transform:translateY(0) scale(1.018)!important;
+}
+html body #page-wallet .wallet-deck-card.is-raised:not(:last-child){
+ margin-bottom:0!important;
+}
+</style>
 </body></html>
