@@ -3373,4 +3373,38 @@ html body #deleteConfirm .delete-confirm-card {
 }
 </style>
 
+
+<style id="pulse-loyalty-barcode-readable-size">
+/* Увеличиваем штрихкод до размера, при котором его можно нормально навести на сканер */
+html body #page-wallet .wallet-card-list .wallet-card .wallet-barcode--on-card,
+html body .wallet-detail-art .wallet-barcode--on-card {
+  width: 100% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 5px 0 !important;
+  margin: 10px auto 0 !important;
+  overflow: visible !important;
+}
+html body #page-wallet .wallet-card-list .wallet-card .wallet-barcode--on-card svg,
+html body .wallet-detail-art .wallet-barcode--on-card svg {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  margin: 0 auto !important;
+}
+html body #page-wallet .wallet-card-list .wallet-card .wallet-barcode--on-card .wallet-barcode-fallback,
+html body .wallet-detail-art .wallet-barcode--on-card .wallet-barcode-fallback {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-size: 15px;
+  letter-spacing: .12em;
+  overflow-wrap: anywhere;
+}
+</style>
+
 </body></html>
