@@ -3229,4 +3229,15 @@ html body .wallet-card-list {
   .mobilebar{display:none!important}
 }
 </style>
+
+<style id="pulse-loyalty-card-scale-fix">
+/* Уменьшаем сами карточки кошелька, а не только их внутреннее содержимое.
+   Правило размещено после старых ограничений размеров, чтобы оно не перебивалось. */
+html body #page-wallet .wallet-card-list .wallet-card {
+  width: 70% !important;
+  max-width: 70% !important;
+  justify-self: center !important;
+}
+</style>
+
 </body></html>
