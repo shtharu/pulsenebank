@@ -1722,6 +1722,42 @@ input,select,textarea{max-width:100%;font-size:14px}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
+<style id="pulse-mobile-balance-metrics-row">
+/* На телефоне четыре показателя баланса располагаются в один ряд. */
+@media(max-width:520px){
+  .dashboard-balance .balance-details{
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    align-items:start;
+    justify-content:stretch;
+    gap:6px!important;
+    width:100%;
+  }
+  .dashboard-balance .balance-details>div{
+    display:grid!important;
+    grid-template-rows:auto auto;
+    align-content:start;
+    justify-items:center;
+    min-width:0;
+    gap:4px!important;
+    text-align:center;
+  }
+  .dashboard-balance .balance-details span{
+    max-width:100%;
+    font-size:8px!important;
+    line-height:1.2;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .dashboard-balance .balance-details b{
+    max-width:100%;
+    font-size:10px!important;
+    line-height:1.2;
+    white-space:nowrap;
+    letter-spacing:-.03em;
+  }
+}
+</style>
 </head><body>
 <div class="app"><aside class="side"><div class="brand"><div class="logo" aria-label="Знак Пульса"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 21h7l4-10 7 19 5-13 3 4h4" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><b>Пульс</b><small>небанк</small></div></div>
 <div><div class="navlabel">РАБОЧИЙ СТОЛ</div><nav class="nav"><button class="active" data-page="home"><span>⌂</span>Обзор</button><button data-page="operations"><span>↕</span>Операции</button></nav></div>
