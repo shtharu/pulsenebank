@@ -3240,4 +3240,30 @@ html body #page-wallet .wallet-card-list .wallet-card {
 }
 </style>
 
+
+<style id="pulse-loyalty-barcode-transparent">
+/* Штрихкоды на скидочных картах без белой подложки */
+html body #page-wallet .wallet-barcode--on-card,
+html body .wallet-detail-art .wallet-barcode--on-card {
+  background: transparent !important;
+  color: #f0f5ef !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html body #page-wallet .wallet-barcode--on-card svg .barcode-bg,
+html body .wallet-detail-art .wallet-barcode--on-card svg .barcode-bg {
+  fill: transparent !important;
+  opacity: 0 !important;
+}
+html body #page-wallet .wallet-barcode--on-card svg .barcode-bar,
+html body #page-wallet .wallet-barcode--on-card svg .barcode-number,
+html body .wallet-detail-art .wallet-barcode--on-card svg .barcode-bar,
+html body .wallet-detail-art .wallet-barcode--on-card svg .barcode-number {
+  fill: #f0f5ef !important;
+}
+html body #page-wallet .wallet-barcode-fallback {
+  color: #f0f5ef !important;
+}
+</style>
+
 </body></html>
