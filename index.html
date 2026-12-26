@@ -3439,7 +3439,7 @@ html body #page-wallet .wallet-card-list .wallet-card .wallet-barcode-fallback {
 
 
 <style id="pulse-loyalty-card-deck">
-/* Вертикальная лента карт с естественной прокруткой */
+/* Карты собраны в стопку, но прокручиваются как обычная вертикальная лента. */
 html body #page-wallet .wallet-card-list {display:block!important}
 html body #page-wallet .wallet-deck {
  width:100%;display:flex;flex-direction:column;align-items:center;
@@ -3449,15 +3449,17 @@ html body #page-wallet .wallet-deck-stage {
  display:block;overflow-y:auto;overflow-x:hidden;
  overscroll-behavior-y:contain;touch-action:pan-y;
  -webkit-overflow-scrolling:touch;scrollbar-width:none;
- padding:2px 0 155px;
+ /* Контент заканчивается ровно после последней карты: запас снизу равен высоте окна минус одной карты. */
+ padding:2px 0 calc(clamp(300px,62vh,490px) - 142px);
+ box-sizing:border-box;
 }
 html body #page-wallet .wallet-deck-stage::-webkit-scrollbar {display:none}
 html body #page-wallet .wallet-deck-card {
- position:sticky!important;top:2px!important;left:auto!important;
+ position:relative!important;top:auto!important;left:auto!important;
  display:flex!important;width:70%!important;max-width:390px!important;
- margin:0 auto clamp(-220px,-39vw,-125px)!important;
+ margin:0 auto -110px!important;
  transform:none!important;transform-origin:top center!important;
- z-index:calc(10 + var(--deck-order))!important;
+ z-index:calc(100 - var(--deck-order))!important;
  transition:box-shadow .2s ease!important;
  box-shadow:0 9px 24px rgba(20,40,28,.2)!important;
  cursor:pointer;
