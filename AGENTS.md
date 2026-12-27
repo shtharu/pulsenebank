@@ -15,4 +15,5 @@ PRIKOL now ships Пульс — a personal finance manager for Android. The laun
 - Financial calculations must be deterministic and derived from stored transactions; never invent missing balances or imply bank synchronization.
 - Keep currency in integer rubles; do not use floating-point values for stored money.
 - Keep database migrations non-destructive and add focused tests for parsing and calculations.
+- **Update the app version with every app update.** Before completing a change to app functionality, UI, or bug fixes, update `versionName` and `versionCode` in `app/build.gradle.kts`: increment `versionCode` by exactly 1; use semantic versioning for `versionName` (patch for fixes, minor for backward-compatible features, major for breaking changes). Do not leave an app update with the previous version.
 - Run :app:testDebugUnitTest before calling tests verified. Do not create a release APK without explicit approval.
