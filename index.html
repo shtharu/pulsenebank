@@ -3870,6 +3870,48 @@ html[data-theme="dark"] .ops-line-legend>span{background:rgba(255,255,255,.035)}
 @media(max-width:600px){.ops-type-chart-card{grid-template-columns:1fr;gap:8px}.ops-type-donut{width:150px}.ops-type-chart-card{padding:13px}}
 html[data-theme="dark"] .ops-type-donut:before{background:var(--surface)}
 </style>
+
+</body></html>
+<style id="pulse-operations-side-analytics">
+/* Operations: income and expense side by side, analytics on the right */
+#page-operations .ops-overview-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(250px,.85fr);
+  align-items:stretch;
+  gap:12px;
+  margin:0 0 12px;
+}
+#page-operations .ops-overview-main{min-width:0;display:flex;flex-direction:column;gap:10px}
+#page-operations .ops-type-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#page-operations .ops-type-pair .ops-analytics-card{min-height:112px!important;height:auto}
+#page-operations .ops-overview-layout>.ops-category-analytics-card{height:100%;min-height:0;justify-content:flex-start}
+#page-operations .ops-overview-layout>.ops-category-analytics-card .ops-category-summary{margin-top:12px}
+#page-operations .ops-overview-main .ops-net-summary{flex:1}
+@media(max-width:650px){
+  #page-operations .ops-overview-layout{grid-template-columns:minmax(0,1fr);gap:9px}
+  #page-operations .ops-type-pair{gap:8px}
+  #page-operations .ops-type-pair .ops-analytics-card{min-height:104px!important;padding:11px 10px!important}
+  #page-operations .ops-overview-layout>.ops-category-analytics-card{min-height:150px}
+}
+</style>
+
+
+<style id="pulse-operations-net-summary-compact-v042">
+/* Разница за период — компактная строка, не заполняет свободную высоту колонки. */
+#page-operations .ops-overview-main .ops-net-summary{
+  flex:0 0 auto!important;
+  align-self:stretch;
+  height:auto!important;
+  min-height:0!important;
+  padding:10px 13px!important;
+}
+@media(max-width:650px){
+  #page-operations .ops-overview-main .ops-net-summary{
+    flex:0 0 auto!important;
+    min-height:0!important;
+  }
+}
+</style>
 <style id="pulse-income-expense-premium">
 #page-income-categories,#page-expense-categories{max-width:980px;margin-inline:auto}
 #page-income-categories .page-context,#page-expense-categories .page-context{margin-bottom:16px}
@@ -3918,45 +3960,4 @@ html[data-theme="dark"] .ops-type-donut:before{background:var(--surface)}
 html[data-theme="dark"] .ops-type-page-total{background:linear-gradient(115deg,rgba(82,110,93,.23),rgba(53,79,64,.12))!important;border-color:rgba(112,145,120,.24)}
 html[data-theme="dark"] .ops-type-donut:before{background:var(--surface)}
 @media(max-width:620px){.ops-type-chart-card{padding:15px}.ops-type-chart-content{grid-template-columns:1fr;gap:12px}.ops-type-donut{width:158px}.ops-type-category-list{width:100%}.ops-type-transactions{padding:14px}.ops-type-page-total{padding:15px 16px}}
-</style>
-</body></html>
-<style id="pulse-operations-side-analytics">
-/* Operations: income and expense side by side, analytics on the right */
-#page-operations .ops-overview-layout{
-  display:grid;
-  grid-template-columns:minmax(0,1.35fr) minmax(250px,.85fr);
-  align-items:stretch;
-  gap:12px;
-  margin:0 0 12px;
-}
-#page-operations .ops-overview-main{min-width:0;display:flex;flex-direction:column;gap:10px}
-#page-operations .ops-type-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#page-operations .ops-type-pair .ops-analytics-card{min-height:112px!important;height:auto}
-#page-operations .ops-overview-layout>.ops-category-analytics-card{height:100%;min-height:0;justify-content:flex-start}
-#page-operations .ops-overview-layout>.ops-category-analytics-card .ops-category-summary{margin-top:12px}
-#page-operations .ops-overview-main .ops-net-summary{flex:1}
-@media(max-width:650px){
-  #page-operations .ops-overview-layout{grid-template-columns:minmax(0,1fr);gap:9px}
-  #page-operations .ops-type-pair{gap:8px}
-  #page-operations .ops-type-pair .ops-analytics-card{min-height:104px!important;padding:11px 10px!important}
-  #page-operations .ops-overview-layout>.ops-category-analytics-card{min-height:150px}
-}
-</style>
-
-
-<style id="pulse-operations-net-summary-compact-v042">
-/* Разница за период — компактная строка, не заполняет свободную высоту колонки. */
-#page-operations .ops-overview-main .ops-net-summary{
-  flex:0 0 auto!important;
-  align-self:stretch;
-  height:auto!important;
-  min-height:0!important;
-  padding:10px 13px!important;
-}
-@media(max-width:650px){
-  #page-operations .ops-overview-main .ops-net-summary{
-    flex:0 0 auto!important;
-    min-height:0!important;
-  }
-}
 </style>
