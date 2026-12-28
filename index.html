@@ -1874,13 +1874,13 @@ html[data-theme="dark"] .pulse-bill-notice-action{background:#354f40;color:#d3dd
 <section class="page" id="page-income-categories">
 <div class="page-context"><button class="btn outline" type="button" onclick="leaveOpsCategoryPage()">← К операциям</button><b>Категории доходов</b></div>
 <div class="ops-type-page-total card"><span>Всего доходов за период</span><b id="incomeCategoriesTotal">0 ₽</b></div>
-<div class="ops-type-chart-card card"><div class="ops-type-chart" id="incomeCategoriesChart"></div><div class="ops-type-category-list" id="incomeCategoriesList"></div></div>
+<div class="ops-type-chart-card card"><div class="ops-type-section-head"><div><span class="ops-type-eyebrow">АНАЛИТИКА</span><h2>Структура доходов</h2></div><span class="ops-type-section-icon">◔</span></div><div class="ops-type-chart-content"><div class="ops-type-chart" id="incomeCategoriesChart"></div><div class="ops-type-category-list" id="incomeCategoriesList"></div></div></div>
 <div class="ops-type-transactions card"><div class="cardhead"><h2>Операции</h2><span class="hint" id="incomeTransactionsCount"></span></div><div class="rows" id="incomeTransactionsList"></div></div>
 </section>
 <section class="page" id="page-expense-categories">
 <div class="page-context"><button class="btn outline" type="button" onclick="leaveOpsCategoryPage()">← К операциям</button><b>Категории расходов</b></div>
 <div class="ops-type-page-total card"><span>Всего расходов за период</span><b id="expenseCategoriesTotal">0 ₽</b></div>
-<div class="ops-type-chart-card card"><div class="ops-type-chart" id="expenseCategoriesChart"></div><div class="ops-type-category-list" id="expenseCategoriesList"></div></div>
+<div class="ops-type-chart-card card"><div class="ops-type-section-head"><div><span class="ops-type-eyebrow">АНАЛИТИКА</span><h2>Структура расходов</h2></div><span class="ops-type-section-icon">◔</span></div><div class="ops-type-chart-content"><div class="ops-type-chart" id="expenseCategoriesChart"></div><div class="ops-type-category-list" id="expenseCategoriesList"></div></div></div>
 <div class="ops-type-transactions card"><div class="cardhead"><h2>Операции</h2><span class="hint" id="expenseTransactionsCount"></span></div><div class="rows" id="expenseTransactionsList"></div></div>
 </section>
 <div class="ops-filter-layer" id="opsFilterLayer" aria-hidden="true" onclick="if(event.target===this)closeOpsFilter()"><section class="ops-filter-sheet" role="dialog" aria-modal="true" aria-labelledby="opsFilterTitle">
@@ -2239,16 +2239,19 @@ function openOpsTypeCategories(type){
  const currencies=[...new Set(items.map(x=>currencyCode(x.currency||account(x.account)?.currency)))],amountMode=currencies.length<=1;
  const rows=Object.entries(grouped).map(([name,txs])=>({name,txs,amount:txs.reduce((n,x)=>n+num(x.amount),0),formatted:txCurrencyTotals(txs)})).sort((a,b)=>amountMode?b.amount-a.amount:b.txs.length-a.txs.length);
  const total=rows.reduce((n,r)=>n+(amountMode?r.amount:r.txs.length),0);
- const colors=['#668b72','#d19a68','#7398a0','#a8a17b','#8b9b78','#bd8b8b'];
+ const colors=['#668b72','#d19a68','#7398a0','#a8a17b','#8b9b78','#bd8b8b','#8290ad','#b18a70'];
  const prefix=isIncome?'income':'expense',listId=prefix+'CategoriesList',totalId=prefix+'CategoriesTotal';
  $(totalId).textContent=txCurrencyTotals(items);
- const chart=rows.length?'<div class="ops-type-donut" style="background:conic-gradient('+rows.map((r,i)=>colors[i%colors.length]+' '+(rows.slice(0,i).reduce((n,x)=>n+(amountMode?x.amount:x.txs.length),0)/Math.max(1,total)*100)+'% '+(rows.slice(0,i+1).reduce((n,x)=>n+(amountMode?x.amount:x.txs.length),0)/Math.max(1,total)*100)+'%').join(',')+')"><div><b>'+rows.length+'</b><span>категорий</span></div></div>':'';
+ const slices=rows.map((r,i)=>{const a=rows.slice(0,i).reduce((n,x)=>n+(amountMode?x.amount:x.txs.length),0)/Math.max(1,total)*100,b=rows.slice(0,i+1).reduce((n,x)=>n+(amountMode?x.amount:x.txs.length),0)/Math.max(1,total)*100;return colors[i%colors.length]+' '+a+'% '+b+'%'}).join(',');
+ const chart=rows.length?'<div class="ops-type-donut" role="img" aria-label="Распределение по '+rows.length+' категориям" style="background:conic-gradient('+slices+')"><div><span>ИТОГО</span><b>'+esc(txCurrencyTotals(items))+'</b></div></div>':'<div class="ops-type-donut-empty">Нет данных</div>';
  $(prefix+'CategoriesChart').innerHTML=chart;
- $(listId).innerHTML=rows.length?rows.map((r,i)=>{const share=total?Math.round((amountMode?r.amount:r.txs.length)/total*100):0;return '<article class="ops-type-category-row"><div class="ops-details-row-head"><i style="background:'+colors[i%colors.length]+'"></i><b>'+esc(r.name)+'</b><strong>'+share+'%</strong></div><div class="ops-details-meta"><span>'+r.formatted+'</span><span>'+r.txs.length+' '+(r.txs.length===1?'операция':r.txs.length>=2&&r.txs.length<=4?'операции':'операций')+'</span></div></article>'}).join(''):'<div class="empty">Нет '+(isIncome?'доходов':'расходов')+' за выбранный период</div>';
+ $(listId).innerHTML=rows.length?rows.map((r,i)=>{const share=total?Math.round((amountMode?r.amount:r.txs.length)/total*100):0;return '<article class="ops-type-category-row"><div class="ops-type-category-main"><i style="--category-color:'+colors[i%colors.length]+'"></i><b>'+esc(r.name)+'</b><strong>'+share+'%</strong></div><div class="ops-type-category-meta"><span>'+r.formatted+'</span><span>'+r.txs.length+' '+(r.txs.length===1?'операция':r.txs.length>=2&&r.txs.length<=4?'операции':'операций')+'</span></div><div class="ops-type-category-track"><span style="width:'+share+'%;background:'+colors[i%colors.length]+'"></span></div></article>'}).join(''):'<div class="empty">Нет '+(isIncome?'доходов':'расходов')+' за выбранный период</div>';
  const dateOf=x=>{const d=typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)?localDateValue(x.date):new Date(x.date||x.id);return d&&!Number.isNaN(d.getTime())?d:null};
- const sorted=items.slice().sort((a,b)=>(dateOf(b)?.getTime()||0)-(dateOf(a)?.getTime()||0)||b.id-a.id);
+ const sorted=items.slice().sort((a,b)=>(dateOf(b)?.getTime()||0)-(dateOf(a)?.getTime()||0)||b.id-a.id),groups=new Map();
+ sorted.forEach(x=>{const d=dateOf(x),key=d?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):'Без даты';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)});
+ const today=new Date();today.setHours(0,0,0,0);const yesterday=new Date(today);yesterday.setDate(yesterday.getDate()-1);
  $(prefix+'TransactionsCount').textContent=sorted.length+' операций';
- $(prefix+'TransactionsList').innerHTML=sorted.length?sorted.map(x=>'<div class="item"><div class="itemmain"><b>'+esc(txName(x))+'</b><small>'+esc(x.category||'Другое')+' · '+esc(account(x.account)?.name||'Счёт')+' · '+(dateOf(x)?dateOf(x).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'Без даты')+'</small></div><div class="value '+(isIncome?'income-value':'expense-value')+'">'+(isIncome?'+':'−')+fmt(x.amount,x.currency||account(x.account)?.currency)+'</div></div>').join(''):'<div class="empty">Операций пока нет</div>';
+ $(prefix+'TransactionsList').innerHTML=sorted.length?Array.from(groups.entries()).map(([key,txs])=>{const d=key==='Без даты'?null:localDateValue(key),label=!d?'Без даты':d.getTime()===today.getTime()?'Сегодня':d.getTime()===yesterday.getTime()?'Вчера':d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});return '<div class="ops-type-date-group"><div class="ops-type-date-label">'+esc(label)+'</div>'+txs.map(x=>'<div class="item ops-type-transaction"><div class="ops-type-transaction-mark '+(isIncome?'is-income':'is-expense')+'">'+(isIncome?'＋':'−')+'</div><div class="itemmain"><b>'+esc(txName(x))+'</b><small>'+esc(x.category||'Другое')+' · '+esc(account(x.account)?.name||'Счёт')+'</small></div><div class="ops-type-transaction-value '+(isIncome?'income-value':'expense-value')+'">'+(isIncome?'+':'−')+fmt(x.amount,x.currency||account(x.account)?.currency)+'</div></div>').join('')+'</div>'}).join(''):'<div class="empty">Операций пока нет</div>';
  go(isIncome?'income-categories':'expense-categories');
 }
 function openOpsCategoryDetails(){
@@ -3866,6 +3869,55 @@ html[data-theme="dark"] .ops-line-legend>span{background:rgba(255,255,255,.035)}
 .income-value{color:#648b70}.expense-value{color:#b77e73}
 @media(max-width:600px){.ops-type-chart-card{grid-template-columns:1fr;gap:8px}.ops-type-donut{width:150px}.ops-type-chart-card{padding:13px}}
 html[data-theme="dark"] .ops-type-donut:before{background:var(--surface)}
+</style>
+<style id="pulse-income-expense-premium">
+#page-income-categories,#page-expense-categories{max-width:980px;margin-inline:auto}
+#page-income-categories .page-context,#page-expense-categories .page-context{margin-bottom:16px}
+.ops-type-page-total{position:relative;overflow:hidden;padding:18px 20px;min-height:76px;border-radius:18px;background:linear-gradient(115deg,rgba(82,110,93,.15),rgba(53,79,64,.055))!important;border:1px solid rgba(112,145,120,.2);margin-bottom:14px}
+.ops-type-page-total:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-30px;top:-58px;background:rgba(112,145,120,.10);pointer-events:none}
+.ops-type-page-total span{font-size:11px;letter-spacing:.045em;text-transform:uppercase;color:var(--muted)}
+.ops-type-page-total b{font-size:clamp(20px,3vw,25px);letter-spacing:-.035em}
+.ops-type-chart-card{display:block;padding:18px 20px;border-radius:18px;margin-bottom:14px}
+.ops-type-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ops-type-section-head h2{font-size:16px;margin:3px 0 0;font-weight:700;letter-spacing:-.02em}
+.ops-type-eyebrow{font-size:9px;letter-spacing:.13em;color:var(--muted);font-weight:750}
+.ops-type-section-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(105,139,112,.13);color:var(--green2);font-size:20px}
+.ops-type-chart-content{display:grid;grid-template-columns:minmax(155px,.75fr) minmax(0,1.25fr);align-items:center;gap:24px}
+.ops-type-chart{min-width:0;display:grid;place-items:center}
+.ops-type-donut{width:min(205px,100%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;filter:drop-shadow(0 7px 12px rgba(0,0,0,.08))}
+.ops-type-donut:before{content:"";position:absolute;inset:18%;border-radius:50%;background:var(--surface);box-shadow:inset 0 1px 5px rgba(0,0,0,.08)}
+.ops-type-donut>div{position:relative;display:grid;gap:5px;text-align:center;padding:0 12px;max-width:85%}
+.ops-type-donut>div span{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--muted)}
+.ops-type-donut>div b{font-size:clamp(12px,1.8vw,17px);font-weight:800;letter-spacing:-.035em;overflow-wrap:anywhere;color:var(--ink)}
+.ops-type-donut-empty{font-size:12px;color:var(--muted);padding:50px 0}
+.ops-type-category-list{display:grid;gap:0}
+.ops-type-category-row{padding:10px 0 11px;border-bottom:1px solid var(--line)}
+.ops-type-category-row:first-child{padding-top:0}.ops-type-category-row:last-child{border-bottom:0;padding-bottom:0}
+.ops-type-category-main{display:flex;align-items:center;gap:9px;min-width:0}
+.ops-type-category-main i{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--category-color);box-shadow:0 0 0 3px color-mix(in srgb,var(--category-color) 16%,transparent)}
+.ops-type-category-main b{font-size:12px;font-weight:650;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ops-type-category-main strong{font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted);background:var(--bg);border-radius:8px;padding:4px 7px}
+.ops-type-category-meta{display:flex;justify-content:space-between;gap:10px;margin:5px 0 7px 18px;font-size:10px;color:var(--muted)}
+.ops-type-category-track{height:3px;border-radius:10px;background:var(--line);overflow:hidden;margin-left:18px}
+.ops-type-category-track span{height:100%;display:block;border-radius:10px;min-width:2px}
+.ops-type-transactions{margin-top:0;padding:17px 19px;border-radius:18px}
+.ops-type-transactions .cardhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ops-type-transactions .cardhead h2{font-size:16px;letter-spacing:-.02em}
+.ops-type-transactions .item{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.ops-type-transactions .item:last-child{border-bottom:0}
+.ops-type-transactions .itemmain{min-width:0;flex:1}
+.ops-type-transactions .itemmain b{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ops-type-transactions .itemmain small{font-size:10px;display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ops-type-transaction-mark{width:32px;height:32px;flex:0 0 32px;border-radius:11px;display:grid;place-items:center;font-size:17px;font-weight:700}
+.ops-type-transaction-mark.is-income{background:rgba(100,139,112,.15);color:#648b70}
+.ops-type-transaction-mark.is-expense{background:rgba(183,126,115,.15);color:#b77e73}
+.ops-type-transaction-value{font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ops-type-date-group+.ops-type-date-group{margin-top:8px}
+.ops-type-date-label{font-size:10px;font-weight:750;letter-spacing:.045em;text-transform:uppercase;color:var(--muted);padding:12px 0 3px}
+.income-value{color:#648b70}.expense-value{color:#b77e73}
+html[data-theme="dark"] .ops-type-page-total{background:linear-gradient(115deg,rgba(82,110,93,.23),rgba(53,79,64,.12))!important;border-color:rgba(112,145,120,.24)}
+html[data-theme="dark"] .ops-type-donut:before{background:var(--surface)}
+@media(max-width:620px){.ops-type-chart-card{padding:15px}.ops-type-chart-content{grid-template-columns:1fr;gap:12px}.ops-type-donut{width:158px}.ops-type-category-list{width:100%}.ops-type-transactions{padding:14px}.ops-type-page-total{padding:15px 16px}}
 </style>
 </body></html>
 <style id="pulse-operations-side-analytics">
