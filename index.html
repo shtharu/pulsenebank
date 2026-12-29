@@ -1875,13 +1875,13 @@ html[data-theme="dark"] .pulse-bill-notice-action{background:#354f40;color:#d3dd
 <div class="card tablewrap"><table class="table"><thead><tr><th>ОПЕРАЦИЯ</th><th>КАТЕГОРИЯ</th><th>СЧЁТ</th><th>ДАТА</th><th>СУММА</th></tr></thead><tbody id="txTable"></tbody></table></div>
 </section>
 <section class="page" id="page-income-categories">
-<div class="page-context"><button class="btn outline" type="button" onclick="leaveOpsCategoryPage()">← К операциям</button><b>Категории доходов</b></div>
+<div class="page-context"><button class="ops-type-back" type="button" onclick="leaveOpsCategoryPage()" aria-label="Назад к операциям" title="Назад к операциям">←</button><b>Категории доходов</b></div>
 <div class="ops-type-page-total card"><span>Всего доходов за период</span><b id="incomeCategoriesTotal">0 ₽</b></div>
 <div class="ops-type-chart-card card"><div class="ops-type-section-head"><div><span class="ops-type-eyebrow">АНАЛИТИКА</span><h2>Структура доходов</h2></div><span class="ops-type-section-icon">◔</span></div><div class="ops-type-chart-content"><div class="ops-type-chart" id="incomeCategoriesChart"></div><div class="ops-type-category-list" id="incomeCategoriesList"></div></div></div>
 <div class="ops-type-tools"><input class="ops-type-search" id="incomeCategorySearch" type="search" placeholder="Поиск операций" aria-label="Поиск операций" oninput="opsTypePageState.income.search=this.value;openOpsTypeCategories('income')"><select class="ops-type-category-select" id="incomeCategorySelect" aria-label="Категория" onchange="opsTypePageState.income.category=this.value;openOpsTypeCategories('income')"><option value="">Все категории</option></select></div><div class="ops-type-transactions card"><div class="cardhead"><h2>Операции</h2><span class="hint" id="incomeTransactionsCount"></span></div><div class="rows" id="incomeTransactionsList"></div></div>
 </section>
 <section class="page" id="page-expense-categories">
-<div class="page-context"><button class="btn outline" type="button" onclick="leaveOpsCategoryPage()">← К операциям</button><b>Категории расходов</b></div>
+<div class="page-context"><button class="ops-type-back" type="button" onclick="leaveOpsCategoryPage()" aria-label="Назад к операциям" title="Назад к операциям">←</button><b>Категории расходов</b></div>
 <div class="ops-type-page-total card"><span>Всего расходов за период</span><b id="expenseCategoriesTotal">0 ₽</b></div>
 <div class="ops-type-chart-card card"><div class="ops-type-section-head"><div><span class="ops-type-eyebrow">АНАЛИТИКА</span><h2>Структура расходов</h2></div><span class="ops-type-section-icon">◔</span></div><div class="ops-type-chart-content"><div class="ops-type-chart" id="expenseCategoriesChart"></div><div class="ops-type-category-list" id="expenseCategoriesList"></div></div></div>
 <div class="ops-type-tools"><input class="ops-type-search" id="expenseCategorySearch" type="search" placeholder="Поиск операций" aria-label="Поиск операций" oninput="opsTypePageState.expense.search=this.value;openOpsTypeCategories('expense')"><select class="ops-type-category-select" id="expenseCategorySelect" aria-label="Категория" onchange="opsTypePageState.expense.category=this.value;openOpsTypeCategories('expense')"><option value="">Все категории</option></select></div><div class="ops-type-transactions card"><div class="cardhead"><h2>Операции</h2><span class="hint" id="expenseTransactionsCount"></span></div><div class="rows" id="expenseTransactionsList"></div></div>
@@ -3922,7 +3922,7 @@ html[data-theme="dark"] .ops-type-donut:before{background:var(--surface)}
   }
 }
 </style>
-<style id="pulse-income-expense-premium">
+<style id="pulse-income-expense-premium"> .ops-type-back{width:38px;height:38px;flex:0 0 38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;background:var(--surface-2,var(--card));color:var(--text);font:inherit;font-size:23px;line-height:1;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}.ops-type-back:hover{background:rgba(82,110,93,.13);border-color:rgba(112,145,120,.45)}.ops-type-back:active{transform:translateX(-2px)} 
 #page-income-categories,#page-expense-categories{max-width:none;width:100%;margin-inline:0}
 #page-income-categories .page-context,#page-expense-categories .page-context{margin-bottom:16px}
 .ops-type-page-total{position:relative;overflow:hidden;padding:18px 20px;min-height:76px;border-radius:18px;background:linear-gradient(115deg,rgba(82,110,93,.15),rgba(53,79,64,.055))!important;border:1px solid rgba(112,145,120,.2);margin-bottom:14px}
