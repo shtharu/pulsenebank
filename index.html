@@ -2377,24 +2377,26 @@ if(/прошл|недел|сегодня|вчера/.test(q))return {text:'Св�
 if(/что ты умеешь|чем поможешь|что можешь|как спросить/.test(q))return {text:'Я могу посчитать доступные деньги, разобрать расходы по категориям, найти крупные покупки, показать долги, цели, платежи и использование лимитов. Я использую только записи Пульса и не меняю их без твоего действия.'};if(/крупн|дорог|покупк|самая большая/.test(q)){let xs=t.filter(x=>x.type==='expense').sort((a,b)=>num(b.amount)-num(a.amount));if(!xs.length)return {text:'За '+p.label+' расходов не найдено.'};let x=xs[0];return {text:'Самый крупный расход '+p.label+': '+fmt(x.amount)+' — '+(x.category||'Без категории')+(x.note?' · '+x.note:'')+'. Дата: '+(x.date||'не указана')+'.',action:{label:'Открыть операции',page:'operations'}}}if(/средн|в день|ежеднев/.test(q)){let xs=t.filter(x=>x.type==='expense'),days=new Set(xs.map(x=>x.date).filter(Boolean)).size,total=sum(xs);if(!xs.length)return {text:'Пока нет расходов за выбранный период.'};return {text:'Средние расходы в дни с тратами: '+fmt(days?total/days:0)+'. Средняя сумма покупки: '+fmt(total/xs.length)+'. Всего '+fmt(total)+' за '+days+' дней с расходами.'}}return {text:'Я пока локальный помощник, а не подключённая языковая модель. Не буду придумывать ответ. Попробуй спросить: «Сколько свободных денег?», «Куда ушли расходы за прошлый месяц?», «Что с долгами?», «Какие платежи скоро?» или «Сколько осталось накопить на цели?»'}}
 let aiPrevQuery='',aiConversationHistory=[];
 function buildAssistantFinancialContext(){
- const now=new Date(),monthStart=new Date(now.getFullYear(),now.getMonth(),1),previousStart=new Date(now.getFullYear(),now.getMonth()-1,1);
+ const now=new Date(),dateKey=d=>{const x=new Date(d);return Number.isNaN(x.getTime())?'':x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+ const today=dateKey(now),monthStart=new Date(now.getFullYear(),now.getMonth(),1),previousStart=new Date(now.getFullYear(),now.getMonth()-1,1);
  const tx=(db.tx||[]).slice().sort((a,b)=>new Date(b.date||b.id)-new Date(a.date||a.id));
- const monthTxs=tx.filter(x=>{const d=new Date(x.date||x.id);return d>=monthStart&&d<=now});
+ const monthTxs=tx.filter(x=>{const d=new Date(x.date||x.id);return d>=monthStart&&dateKey(d)<=today});
  const prevTxs=tx.filter(x=>{const d=new Date(x.date||x.id);return d>=previousStart&&d<monthStart});
  const totalsByCurrency=items=>{const out={};items.filter(x=>x.type==='income'||x.type==='expense').forEach(x=>{const cur=currencyCode(x.currency||account(x.account)?.currency);if(!out[cur])out[cur]={income:0,expense:0};out[cur][x.type]+=num(x.amount)});return out};
  const categories={};monthTxs.filter(x=>x.type==='expense').forEach(x=>{const cur=currencyCode(x.currency||account(x.account)?.currency),key=cur+'|'+(x.category||'Без категории');categories[key]=(categories[key]||0)+num(x.amount)});
  const activeBills=(db.bills||[]).filter(x=>x.active!==false);
  return {
-  note:'Не складывай суммы в разных валютах. Все денежные суммы в контексте привязаны к указанной валюте. Не считай плановые платежи уже списанными.',
+  currentDate:today,dateRule:'Сегодня — currentDate. Не используй более поздние даты как уже наступившие. Данные операций за текущий месяц включают только даты не позже currentDate.',
+  note:'Не складывай суммы в разных валютах. Используй только переданные суммы. Не делай выводов о причинах отрицательного баланса. Не считай плановые платежи уже списанными.',
   accounts:(db.accounts||[]).map(a=>({name:a.name,currency:currencyCode(a.currency),balance:num(a.balance)})),
   thisMonthByCurrency:totalsByCurrency(monthTxs),previousMonthByCurrency:totalsByCurrency(prevTxs),
   thisMonthExpenseCategories:Object.entries(categories).map(([key,amount])=>{const parts=key.split('|');return {currency:parts[0],category:parts.slice(1).join('|'),amount}}).sort((a,b)=>b.amount-a.amount),
-  debts:(db.debts||[]).map(x=>({name:x.name,kind:x.kind,remaining:num(x.remaining),paid:num(x.paid),currency:'RUB'})),
-  plannedMonthlyBills:activeBills.map(x=>({name:x.name,amount:num(x.amount),currency:'RUB',day:x.day})),
-  plannedMonthlyGoalContributions:(db.goals||[]).filter(x=>num(x.monthly)>0).map(x=>({name:x.name,amount:num(x.monthly),currency:'RUB'})),
-  goals:(db.goals||[]).map(x=>({name:x.name,target:num(x.target),saved:num(x.saved),currency:'RUB'})),
-  budgets:(db.budgets||[]).map(x=>({category:x.category,limit:num(x.limit),currency:'RUB'})),
-  recentTransactions:tx.slice(0,40).map(x=>({date:x.date,type:x.type,amount:num(x.amount),currency:currencyCode(x.currency||account(x.account)?.currency),category:x.category||'Без категории',description:String(x.note||x.comment||'').slice(0,120),account:account(x.account)?.name||'Счёт'}))
+  debts:(db.debts||[]).map(x=>({name:x.name,kind:x.kind,remaining:num(x.remaining),paid:num(x.paid)})),
+  plannedMonthlyBills:activeBills.map(x=>({name:x.name,amount:num(x.amount),day:x.day})),
+  plannedMonthlyGoalContributions:(db.goals||[]).filter(x=>num(x.monthly)>0).map(x=>({name:x.name,amount:num(x.monthly)})),
+  goals:(db.goals||[]).map(x=>({name:x.name,target:num(x.target),saved:num(x.saved)})),
+  budgets:(db.budgets||[]).map(x=>({category:x.category,limit:num(x.limit)})),
+  recentTransactions:tx.slice(0,40).map(x=>({date:dateKey(x.date||x.id),type:x.type,amount:num(x.amount),currency:currencyCode(x.currency||account(x.account)?.currency),category:x.category||'Без категории',description:String(x.note||x.comment||'').slice(0,120),account:account(x.account)?.name||'Счёт'}))
  };
 }
 async function askAssistant(fromVoice){
