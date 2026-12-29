@@ -29,18 +29,18 @@ The repository contains Пульс — a non-bank personal-finance application. 
 4. Check the Telegram wrapper still points to the root application.
 5. Search the entire `rebuild` branch for stale or duplicate flows affected by the change.
 
-## Mandatory authentication policy for the `rebuild` branch
+## Authentication and guest access policy
 
-This policy is mandatory and takes precedence over UI convenience, legacy behavior, merges, and copied code.
+- Keep both account paths available: registered/authenticated accounts and an explicit guest account.
+- Guest access is a supported product feature, not a temporary test bypass. Do not remove the guest entry point, guest account creation, guest session handling, or guest-mode UI when syncing branches.
+- Guest accounts are local-only and must clearly explain that their data stays on the current device and is not cloud-synchronized. Do not silently upload guest data or merge it into another account.
+- Registration and sign-in must remain available for users who want an authenticated account and cloud synchronization. Never silently turn a guest account into a registered account or attach it to a Telegram profile.
+- Keep guest data isolated from authenticated account data. Never use a shared local default user for multiple people or devices.
+- Before changing authentication, inspect both guest and registered startup flows. After changes, verify that each path still opens the correct account and that guest data remains local-only.
+- This policy supersedes older repository notes that prohibited guest access in `rebuild`. The current product requirement is that guest access and registration coexist.
 
-- Registration/authentication is required before a user can enter the Пульс application in `rebuild`. There must be no guest mode or anonymous bypass in that branch.
-- Test/development branches and temporary test builds MAY contain a clearly identified skip-registration button or guest mode when needed for testing. This permission applies only outside `rebuild` and does not authorize carrying the bypass into `rebuild`.
-- Before transferring, merging, cherry-picking, rebasing, synchronizing, or copying any code from a test/development branch into `rebuild`, remove the skip-registration button and every equivalent UI route, link, deep link, automatic fallback, guest-mode handler, temporary-user state, and unauthenticated entry path. Remove associated guest-mode functions and default-user fallbacks as well.
-- In `rebuild`, never add or restore a button, link, menu item, deep link, automatic fallback, or other route that lets a user skip registration or continue without an authenticated account. This includes wording such as "Временно пропустить регистрацию", "Продолжить без регистрации", "Пропустить", "Гостевой режим", "Войти как гость", and any equivalent wording or behavior.
-- All account data and sessions must remain scoped to the authenticated account, never merely to the device or a shared local default user.
-- Before every change to this branch, inspect the affected authentication and startup flow. After every change, search the entire branch for guest-mode identifiers, skip-registration UI/text, unauthenticated entry paths, and default-user fallbacks.
-- Repeat these checks after merges, cherry-picks, rebases, branch synchronization, file restoration, or conflict resolution. Never assume another branch follows this policy; when bringing code into `rebuild`, enforce this policy on the resulting code.
-- If a requested change conflicts with this policy, do not implement the bypass. Preserve mandatory authentication and explain the conflict.
-- Do not claim this policy is enforced or verified unless the branch contents have actually been inspected and the relevant checks have passed.
+## Release and verification rules
 
-This policy applies specifically to `rebuild` and must remain in force for all future work on that branch.
+- Update `versionName` and `versionCode` in `app/build.gradle.kts` with every app functionality, UI, or bug-fix update. Increment `versionCode` by exactly 1 and use semantic versioning for `versionName`.
+- Run `:app:testDebugUnitTest` before claiming Android tests passed.
+- Do not create a release APK without explicit approval.
