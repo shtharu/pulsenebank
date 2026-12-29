@@ -1180,7 +1180,7 @@ html[data-theme="dark"] .tx-category-option.active{background:#29483c;border-col
 /* Compact separate income and expense summaries */
 #page-operations .ops-income-card,#page-operations .ops-expense-card{min-height:0!important;height:auto;justify-content:flex-start;gap:8px;padding:13px 14px!important}
 #page-operations .ops-income-card .ops-single-total,#page-operations .ops-expense-card .ops-single-total{margin-top:2px}
-</style>
+\n.ops-search-compact{width:clamp(130px,18vw,210px);min-width:110px;height:38px;padding:0 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2,var(--card));color:var(--text);font:inherit;font-size:12px;outline:none}.ops-search-compact:focus{border-color:#78917e;box-shadow:0 0 0 2px rgba(120,145,126,.12)}.ops-primary-actions{flex-wrap:wrap}.ops-primary-actions .ops-search-compact{margin-left:auto}@media(max-width:650px){.ops-primary-actions .ops-search-compact{width:100%;max-width:100%;margin-left:0}}\n</style>
 <style id="pulse-dark-no-white">
 html[data-theme="dark"]{
   color-scheme:dark!important;
@@ -1861,7 +1861,7 @@ html[data-theme="dark"] .pulse-bill-notice-action{background:#354f40;color:#d3dd
 <article class="card ops-analytics-card ops-expense-card ops-type-card" role="button" tabindex="0" aria-label="Открыть категории расходов" onclick="openOpsTypeCategoriesWithHistory('expense')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openOpsTypeCategoriesWithHistory('expense')}"><div class="ops-analytics-head"><h2>Расходы</h2><span class="ops-card-mark">−</span></div><div class="ops-single-total"><b id="opsExpense">0 ₽</b><span>За выбранный период</span></div></article>
 </div>
 <div class="ops-net-summary"><span>Разница за период</span><b id="opsNet">0 ₽</b></div>
-<div class="toolbar ops-primary-actions"><button class="btn primary" onclick="openTx('expense')">＋ Операция</button><button class="btn soft" onclick="openTx('income')">＋ Доход</button><button class="btn outline" onclick="openTx('transfer')">↔ Перевод</button><select id="txFilter" aria-label="Тип операции"><option value="all">Все операции</option><option value="income">Доходы</option><option value="expense">Расходы</option><option value="transfer">Переводы</option></select></div>
+<div class="toolbar ops-primary-actions"><button class="btn primary" onclick="openTx('expense')">＋ Операция</button><button class="btn soft" onclick="openTx('income')">＋ Доход</button><button class="btn outline" onclick="openTx('transfer')">↔ Перевод</button><select id="txFilter" aria-label="Тип операции"><option value="all">Все операции</option><option value="income">Доходы</option><option value="expense">Расходы</option><option value="transfer">Переводы</option></select><input id="txSearch" class="ops-search-compact" type="search" placeholder="Поиск операций" aria-label="Поиск операций" oninput="renderOperations()"></div>
 </div>
 <article class="card ops-analytics-card ops-category-analytics-card"><div class="ops-analytics-head"><h2>Аналитика</h2></div><div id="opsCategorySummary" class="ops-category-summary"><div class="empty">Пока нет расходов</div></div></article>
 </div>
@@ -2158,7 +2158,8 @@ function renderOperations(){
   if(typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date))return localDateValue(x.date);
   return new Date(x.date||x.id);
  };
- const rows=operationsFilteredBase().slice().sort((x,y)=>dateOf(y)-dateOf(x)||y.id-x.id).filter(x=>filter==='all'||x.type===filter);
+ const query=String($('txSearch')?.value||'').trim().toLocaleLowerCase('ru');
+ const rows=operationsFilteredBase().slice().sort((x,y)=>dateOf(y)-dateOf(x)||y.id-x.id).filter(x=>(filter==='all'||x.type===filter)&&(!query||[x.category,x.comment,x.note,x.description,x.name,db.accounts.find(a=>String(a.id)===String(x.account))?.name,db.accounts.find(a=>String(a.id)===String(x.toAccount))?.name].some(v=>String(v||'').toLocaleLowerCase('ru').includes(query))));
  if(!rows.length){$('txTable').innerHTML='<tr><td colspan="5" class="empty">Операций нет</td></tr>';return}
  const groups=new Map();
  rows.forEach(x=>{
