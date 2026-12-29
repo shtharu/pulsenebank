@@ -1180,7 +1180,13 @@ html[data-theme="dark"] .tx-category-option.active{background:#29483c;border-col
 /* Compact separate income and expense summaries */
 #page-operations .ops-income-card,#page-operations .ops-expense-card{min-height:0!important;height:auto;justify-content:flex-start;gap:8px;padding:13px 14px!important}
 #page-operations .ops-income-card .ops-single-total,#page-operations .ops-expense-card .ops-single-total{margin-top:2px}
-\n.ops-search-compact{width:clamp(130px,18vw,210px);min-width:110px;height:38px;padding:0 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2,var(--card));color:var(--text);font:inherit;font-size:12px;outline:none}.ops-search-compact:focus{border-color:#78917e;box-shadow:0 0 0 2px rgba(120,145,126,.12)}.ops-primary-actions{flex-wrap:wrap}.ops-primary-actions .ops-search-compact{margin-left:auto}@media(max-width:650px){.ops-primary-actions .ops-search-compact{width:100%;max-width:100%;margin-left:0}}\n</style>
+\n.ops-search-compact{width:clamp(130px,18vw,210px);min-width:110px;height:38px;padding:0 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2,var(--card));color:var(--text);font:inherit;font-size:12px;outline:none}.ops-search-compact:focus{border-color:#78917e;box-shadow:0 0 0 2px rgba(120,145,126,.12)}.ops-primary-actions{flex-wrap:wrap}.ops-primary-actions .ops-search-compact{margin-left:auto}@media(max-width:650px){.ops-primary-actions .ops-search-compact{width:100%;max-width:100%;margin-left:0}}\n
+.ops-type-tools{display:flex;align-items:center;gap:9px;margin:0 0 12px;flex-wrap:wrap}
+.ops-type-search{flex:1 1 190px;min-width:130px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2,var(--card));color:var(--text);font:inherit;font-size:12px}
+.ops-type-category-select{flex:0 1 210px;min-width:145px;height:40px;padding:0 30px 0 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2,var(--card));color:var(--text);font:inherit;font-size:12px}
+.ops-type-search:focus,.ops-type-category-select:focus{outline:none;border-color:#78917e;box-shadow:0 0 0 2px rgba(120,145,126,.12)}
+@media(max-width:520px){.ops-type-tools{gap:7px}.ops-type-search,.ops-type-category-select{flex:1 1 100%;width:100%}}
+</style>
 <style id="pulse-dark-no-white">
 html[data-theme="dark"]{
   color-scheme:dark!important;
@@ -1872,7 +1878,7 @@ html[data-theme="dark"] .pulse-bill-notice-action{background:#354f40;color:#d3dd
 <div class="page-context"><button class="btn outline" type="button" onclick="leaveOpsCategoryPage()">← К операциям</button><b>Категории доходов</b></div>
 <div class="ops-type-page-total card"><span>Всего доходов за период</span><b id="incomeCategoriesTotal">0 ₽</b></div>
 <div class="ops-type-chart-card card"><div class="ops-type-section-head"><div><span class="ops-type-eyebrow">АНАЛИТИКА</span><h2>Структура доходов</h2></div><span class="ops-type-section-icon">◔</span></div><div class="ops-type-chart-content"><div class="ops-type-chart" id="incomeCategoriesChart"></div><div class="ops-type-category-list" id="incomeCategoriesList"></div></div></div>
-<div class="ops-type-transactions card"><div class="cardhead"><h2>Операции</h2><span class="hint" id="incomeTransactionsCount"></span></div><div class="rows" id="incomeTransactionsList"></div></div>
+<div class="ops-type-tools"><input class="ops-type-search" id="incomeCategorySearch" type="search" placeholder="Поиск операций" aria-label="Поиск операций" oninput="opsTypePageState.income.search=this.value;openOpsTypeCategories('income')"><select class="ops-type-category-select" id="incomeCategorySelect" aria-label="Категория" onchange="opsTypePageState.income.category=this.value;openOpsTypeCategories('income')"><option value="">Все категории</option></select></div><div class="ops-type-tools"><input class="ops-type-search" id="expenseCategorySearch" type="search" placeholder="Поиск операций" aria-label="Поиск операций" oninput="opsTypePageState.expense.search=this.value;openOpsTypeCategories('expense')"><select class="ops-type-category-select" id="expenseCategorySelect" aria-label="Категория" onchange="opsTypePageState.expense.category=this.value;openOpsTypeCategories('expense')"><option value="">Все категории</option></select></div><div class="ops-type-transactions card"><div class="cardhead"><h2>Операции</h2><span class="hint" id="incomeTransactionsCount"></span></div><div class="rows" id="incomeTransactionsList"></div></div>
 </section>
 <section class="page" id="page-expense-categories">
 <div class="page-context"><button class="btn outline" type="button" onclick="leaveOpsCategoryPage()">← К операциям</button><b>Категории расходов</b></div>
@@ -2231,8 +2237,14 @@ function txCurrencyNet(items){
  return Object.entries(totals).map(([cur,value])=>(value>0?'+':'')+fmt(value,cur)).join(' · ')||fmt(0);
 }
 function openOpsTypeCategoriesWithHistory(type){openOpsTypeCategories(type);history.pushState({pulseCategoryPage:true},'','#'+(type==='income'?'income-categories':'expense-categories'));}
+const opsTypePageState={income:{search:'',category:''},expense:{search:'',category:''}};
 function openOpsTypeCategories(type){
- const isIncome=type==='income',items=operationsFilteredBase().filter(x=>x.type===type),grouped={};
+ const isIncome=type==='income',prefix=isIncome?'income':'expense',state=opsTypePageState[prefix],items=operationsFilteredBase().filter(x=>x.type===type),grouped={};
+ const searchEl=$(prefix+'CategorySearch'),categoryEl=$(prefix+'CategorySelect');
+ if(searchEl&&searchEl.value!==state.search)searchEl.value=state.search;
+ const categoryNames=[...new Set(items.map(x=>String(x.category||'Другое')))].sort((a,b)=>a.localeCompare(b,'ru'));
+ if(categoryEl){const options='<option value="">Все категории</option>'+categoryNames.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('');if(categoryEl.innerHTML!==options)categoryEl.innerHTML=options;categoryEl.value=categoryNames.includes(state.category)?state.category:'';if(!categoryNames.includes(state.category))state.category='';}
+ const visibleItems=items.filter(x=>(!state.category||(x.category||'Другое')===state.category)&&(!state.search||[txName(x),x.category,x.comment,x.note,x.description,account(x.account)?.name].some(v=>String(v||'').toLocaleLowerCase('ru').includes(state.search.trim().toLocaleLowerCase('ru')))));
  items.forEach(x=>{const key=x.category||'Другое';(grouped[key]||(grouped[key]=[])).push(x)});
  const currencies=[...new Set(items.map(x=>currencyCode(x.currency||account(x.account)?.currency)))],amountMode=currencies.length<=1;
  const rows=Object.entries(grouped).map(([name,txs])=>({name,txs,amount:txs.reduce((n,x)=>n+num(x.amount),0),formatted:txCurrencyTotals(txs)})).sort((a,b)=>amountMode?b.amount-a.amount:b.txs.length-a.txs.length);
@@ -2245,10 +2257,10 @@ function openOpsTypeCategories(type){
  $(prefix+'CategoriesChart').innerHTML=chart;
  $(listId).innerHTML=rows.length?rows.map((r,i)=>{const share=total?Math.round((amountMode?r.amount:r.txs.length)/total*100):0;return '<article class="ops-type-category-row"><div class="ops-type-category-main"><i style="--category-color:'+colors[i%colors.length]+'"></i><b>'+esc(r.name)+'</b><strong>'+share+'%</strong></div><div class="ops-type-category-meta"><span>'+r.formatted+'</span><span>'+r.txs.length+' '+(r.txs.length===1?'операция':r.txs.length>=2&&r.txs.length<=4?'операции':'операций')+'</span></div><div class="ops-type-category-track"><span style="width:'+share+'%;background:'+colors[i%colors.length]+'"></span></div></article>'}).join(''):'<div class="empty">Нет '+(isIncome?'доходов':'расходов')+' за выбранный период</div>';
  const dateOf=x=>{const d=typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)?localDateValue(x.date):new Date(x.date||x.id);return d&&!Number.isNaN(d.getTime())?d:null};
- const sorted=items.slice().sort((a,b)=>(dateOf(b)?.getTime()||0)-(dateOf(a)?.getTime()||0)||b.id-a.id),groups=new Map();
+ const sorted=visibleItems.slice().sort((a,b)=>(dateOf(b)?.getTime()||0)-(dateOf(a)?.getTime()||0)||b.id-a.id),groups=new Map();
  sorted.forEach(x=>{const d=dateOf(x),key=d?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):'Без даты';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)});
  const today=new Date();today.setHours(0,0,0,0);const yesterday=new Date(today);yesterday.setDate(yesterday.getDate()-1);
- $(prefix+'TransactionsCount').textContent=sorted.length+' операций';
+ $(prefix+'TransactionsCount').textContent=sorted.length+' из '+items.length+' операций';
  $(prefix+'TransactionsList').innerHTML=sorted.length?Array.from(groups.entries()).map(([key,txs])=>{const d=key==='Без даты'?null:localDateValue(key),label=!d?'Без даты':d.getTime()===today.getTime()?'Сегодня':d.getTime()===yesterday.getTime()?'Вчера':d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});return '<div class="ops-type-date-group"><div class="ops-type-date-label">'+esc(label)+'</div>'+txs.map(x=>'<div class="item ops-type-transaction"><div class="ops-type-transaction-mark '+(isIncome?'is-income':'is-expense')+'">'+(isIncome?'＋':'−')+'</div><div class="itemmain"><b>'+esc(txName(x))+'</b><small>'+esc(x.category||'Другое')+' · '+esc(account(x.account)?.name||'Счёт')+'</small></div><div class="ops-type-transaction-value '+(isIncome?'income-value':'expense-value')+'">'+(isIncome?'+':'−')+fmt(x.amount,x.currency||account(x.account)?.currency)+'</div></div>').join('')+'</div>'}).join(''):'<div class="empty">Операций пока нет</div>';
  go(isIncome?'income-categories':'expense-categories');
 }
