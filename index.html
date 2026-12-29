@@ -1861,13 +1861,11 @@ html[data-theme="dark"] .pulse-bill-notice-action{background:#354f40;color:#d3dd
 <article class="card ops-analytics-card ops-expense-card ops-type-card" role="button" tabindex="0" aria-label="Открыть категории расходов" onclick="openOpsTypeCategoriesWithHistory('expense')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openOpsTypeCategoriesWithHistory('expense')}"><div class="ops-analytics-head"><h2>Расходы</h2><span class="ops-card-mark">−</span></div><div class="ops-single-total"><b id="opsExpense">0 ₽</b><span>За выбранный период</span></div></article>
 </div>
 <div class="ops-net-summary"><span>Разница за период</span><b id="opsNet">0 ₽</b></div>
-<div class="toolbar ops-primary-actions"><button class="btn primary" onclick="openTx('expense')">＋ Операция</button><button class="btn soft" onclick="openTx('income')">＋ Доход</button><button class="btn outline" onclick="openTx('transfer')">↔ Перевод</button></div>
+<div class="toolbar ops-primary-actions"><button class="btn primary" onclick="openTx('expense')">＋ Операция</button><button class="btn soft" onclick="openTx('income')">＋ Доход</button><button class="btn outline" onclick="openTx('transfer')">↔ Перевод</button><select id="txFilter" aria-label="Тип операции"><option value="all">Все операции</option><option value="income">Доходы</option><option value="expense">Расходы</option><option value="transfer">Переводы</option></select></div>
 </div>
 <article class="card ops-analytics-card ops-category-analytics-card"><div class="ops-analytics-head"><h2>Аналитика</h2></div><div id="opsCategorySummary" class="ops-category-summary"><div class="empty">Пока нет расходов</div></div></article>
 </div>
-<div class="toolbar ops-history-toolbar">
-<select id="txFilter" aria-label="Тип операции"><option value="all">Все операции</option><option value="income">Доходы</option><option value="expense">Расходы</option><option value="transfer">Переводы</option></select>
-</div>
+<div class="toolbar ops-history-toolbar"></div>
 <div class="card tablewrap"><table class="table"><thead><tr><th>ОПЕРАЦИЯ</th><th>КАТЕГОРИЯ</th><th>СЧЁТ</th><th>ДАТА</th><th>СУММА</th></tr></thead><tbody id="txTable"></tbody></table></div>
 </section>
 <section class="page" id="page-income-categories">
