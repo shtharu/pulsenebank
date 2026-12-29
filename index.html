@@ -1869,7 +1869,7 @@ html[data-theme="dark"] .pulse-bill-notice-action{background:#354f40;color:#d3dd
 <select id="txFilter" aria-label="Тип операции"><option value="all">Все операции</option><option value="income">Доходы</option><option value="expense">Расходы</option><option value="transfer">Переводы</option></select>
 <button class="btn primary" onclick="openTx('expense')">＋ Операция</button><button class="btn soft" onclick="openTx('income')">＋ Доход</button><button class="btn outline" onclick="openTx('transfer')">↔ Перевод</button>
 </div>
-<div class="card tablewrap"><table class="table"><thead><tr><th>ОПЕРАЦИЯ</th><th>КАТЕГОРИЯ</th><th>СЧЁТ</th><th>ДАТА</th><th>СУММА</th><th></th></tr></thead><tbody id="txTable"></tbody></table></div>
+<div class="card tablewrap"><table class="table"><thead><tr><th>ОПЕРАЦИЯ</th><th>КАТЕГОРИЯ</th><th>СЧЁТ</th><th>ДАТА</th><th>СУММА</th></tr></thead><tbody id="txTable"></tbody></table></div>
 </section>
 <section class="page" id="page-income-categories">
 <div class="page-context"><button class="btn outline" type="button" onclick="leaveOpsCategoryPage()">← К операциям</button><b>Категории доходов</b></div>
@@ -2162,7 +2162,7 @@ function renderOperations(){
   return new Date(x.date||x.id);
  };
  const rows=operationsFilteredBase().slice().sort((x,y)=>dateOf(y)-dateOf(x)||y.id-x.id).filter(x=>(filter==='all'||x.type===filter)&&(txName(x)+' '+(x.category||'')+' '+(account(x.account)?.name||'')).toLowerCase().includes(q));
- if(!rows.length){$('txTable').innerHTML='<tr><td colspan="6" class="empty">Операций нет</td></tr>';return}
+ if(!rows.length){$('txTable').innerHTML='<tr><td colspan="5" class="empty">Операций нет</td></tr>';return}
  const groups=new Map();
  rows.forEach(x=>{
   const d=dateOf(x),key=Number.isNaN(d.getTime())?'Без даты':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -2173,10 +2173,10 @@ function renderOperations(){
  $('txTable').innerHTML=Array.from(groups.entries()).map(([key,items])=>{
   const d=key==='Без даты'?null:localDateValue(key);
   const label=!d?'Без даты':d.getTime()===today.getTime()?'Сегодня · '+d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):d.getTime()===yesterday.getTime()?'Вчера · '+d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  return '<tr class="tx-date-group"><td colspan="6">'+esc(label)+'</td></tr>'+items.map(x=>{
+  return '<tr class="tx-date-group"><td colspan="5">'+esc(label)+'</td></tr>'+items.map(x=>{
    const dateOnly=typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date),dtx=dateOf(x);
    const timeLabel=dateOnly?'—':Number.isNaN(dtx.getTime())?'—':dtx.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
-   return '<tr><td>'+esc(txName(x))+'</td><td>'+esc(x.category||'—')+'</td><td>'+esc(account(x.account)?.name||'—')+'</td><td>'+timeLabel+'</td><td>'+fmt(x.amount,x.currency||account(x.account)?.currency)+'</td><td><button class="btn outline" onclick="deleteTx('+x.id+')">Удалить</button></td></tr>'
+   return '<tr><td>'+esc(txName(x))+'</td><td>'+esc(x.category||'—')+'</td><td>'+esc(account(x.account)?.name||'—')+'</td><td>'+timeLabel+'</td><td>'+fmt(x.amount,x.currency||account(x.account)?.currency)+'</td></tr>'
   }).join('')
  }).join('');
 }
