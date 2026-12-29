@@ -2381,19 +2381,20 @@ function buildAssistantFinancialContext(){
  const tx=(db.tx||[]).slice().sort((a,b)=>new Date(b.date||b.id)-new Date(a.date||a.id));
  const monthTxs=tx.filter(x=>{const d=new Date(x.date||x.id);return d>=monthStart&&d<=now});
  const prevTxs=tx.filter(x=>{const d=new Date(x.date||x.id);return d>=previousStart&&d<monthStart});
- const totals=items=>({income:items.filter(x=>x.type==='income').reduce((n,x)=>n+num(x.amount),0),expense:items.filter(x=>x.type==='expense').reduce((n,x)=>n+num(x.amount),0)});
- const categories={};monthTxs.filter(x=>x.type==='expense').forEach(x=>{const key=x.category||'Без категории';categories[key]=(categories[key]||0)+num(x.amount)});
+ const totalsByCurrency=items=>{const out={};items.filter(x=>x.type==='income'||x.type==='expense').forEach(x=>{const cur=currencyCode(x.currency||account(x.account)?.currency);if(!out[cur])out[cur]={income:0,expense:0};out[cur][x.type]+=num(x.amount)});return out};
+ const categories={};monthTxs.filter(x=>x.type==='expense').forEach(x=>{const cur=currencyCode(x.currency||account(x.account)?.currency),key=cur+'|'+(x.category||'Без категории');categories[key]=(categories[key]||0)+num(x.amount)});
+ const activeBills=(db.bills||[]).filter(x=>x.active!==false);
  return {
-  currencyNote:'Не складывай суммы в разных валютах. Сохраняй валюту каждой записи.',
+  note:'Не складывай суммы в разных валютах. Все денежные суммы в контексте привязаны к указанной валюте. Не считай плановые платежи уже списанными.',
   accounts:(db.accounts||[]).map(a=>({name:a.name,currency:currencyCode(a.currency),balance:num(a.balance)})),
-  totalBalance:allBalance(),reserved:reserved(),estimatedFree:free(),
-  thisMonth:totals(monthTxs),previousMonth:totals(prevTxs),
-  thisMonthExpenseCategories:Object.entries(categories).sort((a,b)=>b[1]-a[1]).map(([category,amount])=>({category,amount})),
-  debts:(db.debts||[]).map(x=>({name:x.name,kind:x.kind,remaining:num(x.remaining),paid:num(x.paid)})),
-  upcomingBills:(db.bills||[]).filter(x=>x.active!==false).map(x=>({name:x.name,amount:num(x.amount),day:x.day})),
-  goals:(db.goals||[]).map(x=>({name:x.name,target:num(x.target),saved:num(x.saved),monthly:num(x.monthly)})),
-  budgets:(db.budgets||[]).map(x=>({category:x.category,limit:num(x.limit)})),
-  recentTransactions:tx.slice(0,70).map(x=>({date:x.date,type:x.type,amount:num(x.amount),currency:currencyCode(x.currency||account(x.account)?.currency),category:x.category||'Без категории',description:x.note||x.comment||'',account:account(x.account)?.name||'Счёт'}))
+  thisMonthByCurrency:totalsByCurrency(monthTxs),previousMonthByCurrency:totalsByCurrency(prevTxs),
+  thisMonthExpenseCategories:Object.entries(categories).map(([key,amount])=>{const parts=key.split('|');return {currency:parts[0],category:parts.slice(1).join('|'),amount}}).sort((a,b)=>b.amount-a.amount),
+  debts:(db.debts||[]).map(x=>({name:x.name,kind:x.kind,remaining:num(x.remaining),paid:num(x.paid),currency:'RUB'})),
+  plannedMonthlyBills:activeBills.map(x=>({name:x.name,amount:num(x.amount),currency:'RUB',day:x.day})),
+  plannedMonthlyGoalContributions:(db.goals||[]).filter(x=>num(x.monthly)>0).map(x=>({name:x.name,amount:num(x.monthly),currency:'RUB'})),
+  goals:(db.goals||[]).map(x=>({name:x.name,target:num(x.target),saved:num(x.saved),currency:'RUB'})),
+  budgets:(db.budgets||[]).map(x=>({category:x.category,limit:num(x.limit),currency:'RUB'})),
+  recentTransactions:tx.slice(0,40).map(x=>({date:x.date,type:x.type,amount:num(x.amount),currency:currencyCode(x.currency||account(x.account)?.currency),category:x.category||'Без категории',description:String(x.note||x.comment||'').slice(0,120),account:account(x.account)?.name||'Счёт'}))
  };
 }
 async function askAssistant(fromVoice){
