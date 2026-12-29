@@ -2250,7 +2250,7 @@ function openOpsTypeCategories(type){
  const rows=Object.entries(grouped).map(([name,txs])=>({name,txs,amount:txs.reduce((n,x)=>n+num(x.amount),0),formatted:txCurrencyTotals(txs)})).sort((a,b)=>amountMode?b.amount-a.amount:b.txs.length-a.txs.length);
  const total=rows.reduce((n,r)=>n+(amountMode?r.amount:r.txs.length),0);
  const colors=['#668b72','#d19a68','#7398a0','#a8a17b','#8b9b78','#bd8b8b','#8290ad','#b18a70'];
- const prefix=isIncome?'income':'expense',listId=prefix+'CategoriesList',totalId=prefix+'CategoriesTotal';
+ const listId=prefix+'CategoriesList',totalId=prefix+'CategoriesTotal';
  $(totalId).textContent=txCurrencyTotals(items);
  const slices=rows.map((r,i)=>{const a=rows.slice(0,i).reduce((n,x)=>n+(amountMode?x.amount:x.txs.length),0)/Math.max(1,total)*100,b=rows.slice(0,i+1).reduce((n,x)=>n+(amountMode?x.amount:x.txs.length),0)/Math.max(1,total)*100;return colors[i%colors.length]+' '+a+'% '+b+'%'}).join(',');
  const chart=rows.length?'<div class="ops-type-donut" role="img" aria-label="Распределение по '+rows.length+' категориям" style="background:conic-gradient('+slices+')"><div><span>ИТОГО</span><b>'+esc(txCurrencyTotals(items))+'</b></div></div>':'<div class="ops-type-donut-empty">Нет данных</div>';
