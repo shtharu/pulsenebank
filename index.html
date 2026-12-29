@@ -2123,7 +2123,7 @@ function editTx(id){
  const x=db.tx.find(t=>Number(t.id)===Number(id));if(!x)return;
  const opts=db.accounts.map(a=>({value:a.id,label:a.name}));
  const categories=[...new Set([x.category||'Другое',...(x.type==='income'?['Зарплата','Подработка','Подарок','Возврат','Другое']:x.type==='transfer'?['Перевод между своими счетами']:getExpenseCategories())])].map(v=>({value:v,label:v}));
- const dateValue=typeof x.date==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date)?x.date:new Date(x.date||Date.now()).toISOString().slice(0,10);
+ const dateValue=typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)?x.date:new Date(x.date||Date.now()).toISOString().slice(0,10);
  const fields=[{name:'amount',label:'Сумма',type:'number',min:0.01,step:'0.01',value:x.amount},{name:'category',label:'Категория',options:categories,value:x.category||categories[0]?.value},{name:'note',label:'Комментарий',required:false,value:x.note||x.comment||''},{name:'account',label:x.type==='transfer'?'Откуда':'Счёт',options:opts,value:x.account}];
  if(x.type==='transfer')fields.push({name:'toAccount',label:'Куда',options:opts,value:x.toAccount});
  fields.push({name:'date',label:'Дата',type:'date',value:dateValue});
