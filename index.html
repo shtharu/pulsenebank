@@ -1850,7 +1850,7 @@ html[data-theme="dark"] .pulse-bill-notice-action{background:#354f40;color:#d3dd
 <select id="opsPeriod" class="btn outline ops-period-select" aria-label="Период операций" onchange="changeOpsPeriod(this.value)">
 <option value="current" selected>Текущий месяц</option><option value="previous">Прошлый месяц</option><option value="3">Последние 3 месяца</option><option value="6">Последние 6 месяцев</option><option value="12">Последние 12 месяцев</option><option value="all">Всё время</option><option value="custom">Выбрать даты…</option>
 </select>
-<button type="button" class="btn outline ops-filter-btn" id="opsCategoryButton" onclick="openOpsFilter('category')">Категории</button>
+
 <button type="button" class="btn outline ops-filter-btn" id="opsAccountButton" onclick="openOpsFilter('account')">Счета</button>
 </div>
 <div class="ops-custom-period" id="opsCustomPeriod" hidden><label>С <input type="date" id="opsDateStart" aria-label="Начало периода" onchange="changeOpsCustomDate()"></label><label>По <input type="date" id="opsDateEnd" aria-label="Конец периода" onchange="changeOpsCustomDate()"></label></div>
@@ -1865,7 +1865,7 @@ html[data-theme="dark"] .pulse-bill-notice-action{background:#354f40;color:#d3dd
 <article class="card ops-analytics-card ops-category-analytics-card"><div class="ops-analytics-head"><h2>Аналитика</h2></div><div id="opsCategorySummary" class="ops-category-summary"><div class="empty">Пока нет расходов</div></div></article>
 </div>
 <div class="toolbar ops-history-toolbar">
-<input id="txSearch" aria-label="Поиск операций" placeholder="Поиск по описанию или категории">
+
 <select id="txFilter" aria-label="Тип операции"><option value="all">Все операции</option><option value="income">Доходы</option><option value="expense">Расходы</option><option value="transfer">Переводы</option></select>
 <button class="btn primary" onclick="openTx('expense')">＋ Операция</button><button class="btn soft" onclick="openTx('income')">＋ Доход</button><button class="btn outline" onclick="openTx('transfer')">↔ Перевод</button>
 </div>
@@ -2156,12 +2156,12 @@ function renderPlanningOverview(){
 }
 function render(){renderSettings();let t=monthTx(),incItems=t.filter(x=>x.type==='income'),outItems=t.filter(x=>x.type==='expense'),inc=sum(incItems),out=sum(outItems);$('available').textContent=currencyTotals(db.accounts,reserved());$('totalBalance').textContent=currencyTotals(db.accounts);$('homeIncomeDashboard').textContent=txCurrencyTotals(incItems);$('homeExpenseDashboard').textContent=txCurrencyTotals(outItems);$('reserved').textContent=fmt(reserved());$('totalDebt').textContent=fmt(sum(db.debts.filter(x=>num(x.remaining)>0).map(x=>({amount:x.remaining}))));$('goalTotal').textContent=fmt(sum(db.goals.map(x=>({amount:Math.max(0,x.target-x.saved)}))));$('billTotal').textContent=fmt(reserved());$('recentTx').innerHTML=db.tx.length?db.tx.slice().sort((a,b)=>b.id-a.id).slice(0,5).map(txRow).join(''):'<div class="empty">Операций пока нет.</div>';renderHomeAccounts();$('homeDebts').innerHTML=db.debts.filter(x=>num(x.remaining)>0).length?db.debts.filter(x=>num(x.remaining)>0).slice(0,4).map(x=>debtRow(x,false)).join(''):'<div class="empty">Текущих долгов нет.</div>';$('upcoming').innerHTML=db.bills.filter(b=>b.active!==false).slice(0,3).map(b=>'<div class="item"><div class="itemmain"><b>'+esc(b.name)+'</b><small>До '+esc(b.day||'—')+' числа</small></div><div class="value">'+fmt(b.amount)+'</div></div>').join('');renderOperations();renderAnalytics();renderPlanning();renderDebts();renderGoals();renderBills();renderPlanningOverview();showBillDueNotice();save()}
 function renderOperations(){
- const q=$('txSearch').value.toLowerCase(),filter=$('txFilter').value;
+ const filter=$('txFilter').value;
  const dateOf=x=>{
   if(typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date))return localDateValue(x.date);
   return new Date(x.date||x.id);
  };
- const rows=operationsFilteredBase().slice().sort((x,y)=>dateOf(y)-dateOf(x)||y.id-x.id).filter(x=>(filter==='all'||x.type===filter)&&(txName(x)+' '+(x.category||'')+' '+(account(x.account)?.name||'')).toLowerCase().includes(q));
+ const rows=operationsFilteredBase().slice().sort((x,y)=>dateOf(y)-dateOf(x)||y.id-x.id).filter(x=>filter==='all'||x.type===filter);
  if(!rows.length){$('txTable').innerHTML='<tr><td colspan="5" class="empty">Операций нет</td></tr>';return}
  const groups=new Map();
  rows.forEach(x=>{
@@ -2227,7 +2227,7 @@ function updateOpsFilterCount(){const count=$('opsFilterOptions').querySelectorA
 function clearOpsFilter(){$('opsFilterOptions').querySelectorAll('input').forEach(x=>x.checked=false);updateOpsFilterCount()}
 function closeOpsFilter(){$('opsFilterLayer').classList.remove('open');$('opsFilterLayer').setAttribute('aria-hidden','true')}
 function applyOpsFilter(){const chosen=Array.from($('opsFilterOptions').querySelectorAll('input:checked')).map(x=>x.value);if(opsFilterKind==='category')opsFilterState.categories=chosen;else opsFilterState.accounts=chosen;closeOpsFilter();renderOperations();renderAnalytics()}
-function updateOpsFilterButtons(){const c=opsFilterState.categories.length,a=opsFilterState.accounts.length;$('opsCategoryButton').textContent=c?'Категории · '+c:'Категории';$('opsAccountButton').textContent=a?'Счета · '+a:'Счета';$('opsCategoryButton').classList.toggle('active-filter',!!c);$('opsAccountButton').classList.toggle('active-filter',!!a)}
+function updateOpsFilterButtons(){const c=opsFilterState.categories.length,a=opsFilterState.accounts.length;$('opsAccountButton').textContent=a?'Счета · '+a:'Счета';$('opsAccountButton').classList.toggle('active-filter',!!a)}
 function txCurrencyNet(items){
  const totals={};items.filter(x=>x.type==='income'||x.type==='expense').forEach(x=>{const cur=currencyCode(x.currency||account(x.account)?.currency);totals[cur]=(totals[cur]||0)+(x.type==='income'?1:-1)*num(x.amount)});
  return Object.entries(totals).map(([cur,value])=>(value>0?'+':'')+fmt(value,cur)).join(' · ')||fmt(0);
@@ -2786,7 +2786,7 @@ async function confirmLogout(){
 }
 function resetData(){confirmAction('reset')}
 $('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(!validDB(v))throw Error('invalid schema');db={...defaults,...v};render();toast('Данные импортированы')}catch(e){toast('Файл повреждён или имеет неподдерживаемый формат')}e.target.value=''};r.onerror=()=>{toast('Не удалось прочитать файл резервной копии.','error');e.target.value=''};r.readAsText(f)};
-$('txSearch').oninput=renderOperations;$('txFilter').onchange=renderOperations;$('opsFilterOptions')?.addEventListener('change',updateOpsFilterCount);
+$('txFilter').onchange=renderOperations;$('opsFilterOptions')?.addEventListener('change',updateOpsFilterCount);
 $('today').textContent=new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long'}).format(new Date());window.addEventListener('error',event=>{
  if(event.target&&event.target!==window)return;
  console.error('Pulse runtime error',event.error||event.message);
