@@ -2375,7 +2375,52 @@ if(/доход|заработ|получил/.test(q))return {text:'Доходы
 if(/бюджет|лимит|план/.test(q)){if(!db.budgets.length)return {text:'Лимиты ещё не заданы. Добавь лимиты по категориям, и я сравню их с расходами.',action:{label:'Настроить бюджет',page:'planning'}};let c={};t.filter(x=>x.type==='expense').forEach(x=>c[x.category]=(c[x.category]||0)+num(x.amount));return {text:'Лимиты '+p.label+':\n'+db.budgets.map(x=>{let v=c[x.category]||0;return '• '+x.category+': '+fmt(v)+' из '+fmt(x.limit)+' — '+(v>x.limit?'превышение '+fmt(v-x.limit):'осталось '+fmt(x.limit-v))}).join('\n'),action:{label:'Открыть бюджеты',page:'planning'}}}
 if(/прошл|недел|сегодня|вчера/.test(q))return {text:'Сводка '+p.label+': доходы '+fmt(inc)+', расходы '+fmt(out)+', разница '+fmt(inc-out)+'.',action:{label:'Посмотреть операции',page:'operations'}};
 if(/что ты умеешь|чем поможешь|что можешь|как спросить/.test(q))return {text:'Я могу посчитать доступные деньги, разобрать расходы по категориям, найти крупные покупки, показать долги, цели, платежи и использование лимитов. Я использую только записи Пульса и не меняю их без твоего действия.'};if(/крупн|дорог|покупк|самая большая/.test(q)){let xs=t.filter(x=>x.type==='expense').sort((a,b)=>num(b.amount)-num(a.amount));if(!xs.length)return {text:'За '+p.label+' расходов не найдено.'};let x=xs[0];return {text:'Самый крупный расход '+p.label+': '+fmt(x.amount)+' — '+(x.category||'Без категории')+(x.note?' · '+x.note:'')+'. Дата: '+(x.date||'не указана')+'.',action:{label:'Открыть операции',page:'operations'}}}if(/средн|в день|ежеднев/.test(q)){let xs=t.filter(x=>x.type==='expense'),days=new Set(xs.map(x=>x.date).filter(Boolean)).size,total=sum(xs);if(!xs.length)return {text:'Пока нет расходов за выбранный период.'};return {text:'Средние расходы в дни с тратами: '+fmt(days?total/days:0)+'. Средняя сумма покупки: '+fmt(total/xs.length)+'. Всего '+fmt(total)+' за '+days+' дней с расходами.'}}return {text:'Я пока локальный помощник, а не подключённая языковая модель. Не буду придумывать ответ. Попробуй спросить: «Сколько свободных денег?», «Куда ушли расходы за прошлый месяц?», «Что с долгами?», «Какие платежи скоро?» или «Сколько осталось накопить на цели?»'}}
-let aiPrevQuery='';function askAssistant(fromVoice){let input=$('aiQuestion'),raw=input.value.trim();if(!raw)return;if(/^(а|и еще|а еще|а если|а что)/i.test(raw)&&aiPrevQuery)raw=aiPrevQuery+' '+raw;aiPrevQuery=raw;aiAddMessage('user',input.value.trim());input.value='';let typing=document.createElement('div');typing.className='ai-typing';typing.textContent='Сверяю записи и считаю…';$('aiMessages').appendChild(typing);$('aiMessages').scrollTop=$('aiMessages').scrollHeight;let answer=aiAnswerFor(raw);typing.remove();aiAddMessage('bot',answer.text,answer.action);if(fromVoice&&db.settings?.voiceReplies)speakAssistantText(answer.text);else if(fromVoice)setVoiceStatus('Ответ готов. Включи озвучивание ответов в настройках, чтобы услышать его.','idle')}
+let aiPrevQuery='',aiConversationHistory=[];
+function buildAssistantFinancialContext(){
+ const now=new Date(),monthStart=new Date(now.getFullYear(),now.getMonth(),1),previousStart=new Date(now.getFullYear(),now.getMonth()-1,1);
+ const tx=(db.tx||[]).slice().sort((a,b)=>new Date(b.date||b.id)-new Date(a.date||a.id));
+ const monthTxs=tx.filter(x=>{const d=new Date(x.date||x.id);return d>=monthStart&&d<=now});
+ const prevTxs=tx.filter(x=>{const d=new Date(x.date||x.id);return d>=previousStart&&d<monthStart});
+ const totals=items=>({income:items.filter(x=>x.type==='income').reduce((n,x)=>n+num(x.amount),0),expense:items.filter(x=>x.type==='expense').reduce((n,x)=>n+num(x.amount),0)});
+ const categories={};monthTxs.filter(x=>x.type==='expense').forEach(x=>{const key=x.category||'Без категории';categories[key]=(categories[key]||0)+num(x.amount)});
+ return {
+  currencyNote:'Не складывай суммы в разных валютах. Сохраняй валюту каждой записи.',
+  accounts:(db.accounts||[]).map(a=>({name:a.name,currency:currencyCode(a.currency),balance:num(a.balance)})),
+  totalBalance:allBalance(),reserved:reserved(),estimatedFree:free(),
+  thisMonth:totals(monthTxs),previousMonth:totals(prevTxs),
+  thisMonthExpenseCategories:Object.entries(categories).sort((a,b)=>b[1]-a[1]).map(([category,amount])=>({category,amount})),
+  debts:(db.debts||[]).map(x=>({name:x.name,kind:x.kind,remaining:num(x.remaining),paid:num(x.paid)})),
+  upcomingBills:(db.bills||[]).filter(x=>x.active!==false).map(x=>({name:x.name,amount:num(x.amount),day:x.day})),
+  goals:(db.goals||[]).map(x=>({name:x.name,target:num(x.target),saved:num(x.saved),monthly:num(x.monthly)})),
+  budgets:(db.budgets||[]).map(x=>({category:x.category,limit:num(x.limit)})),
+  recentTransactions:tx.slice(0,70).map(x=>({date:x.date,type:x.type,amount:num(x.amount),currency:currencyCode(x.currency||account(x.account)?.currency),category:x.category||'Без категории',description:x.note||x.comment||'',account:account(x.account)?.name||'Счёт'}))
+ };
+}
+async function askAssistant(fromVoice){
+ const input=$('aiQuestion'),typed=input.value.trim();if(!typed)return;
+ const raw=/^(а|и еще|а еще|а если|а что)/i.test(typed)&&aiPrevQuery?aiPrevQuery+' '+typed:typed;
+ aiPrevQuery=raw;aiAddMessage('user',typed);input.value='';
+ const typing=document.createElement('div');typing.className='ai-typing';typing.textContent='Анализирую твои финансы…';$('aiMessages').appendChild(typing);$('aiMessages').scrollTop=$('aiMessages').scrollHeight;
+ const sendButton=$('aiSend');if(sendButton)sendButton.disabled=true;
+ try{
+  const {data:sessionData,error:sessionError}=await pulseClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!sessionData?.session?.access_token)throw new Error('Войди в аккаунт, чтобы пользоваться финансовым помощником.');
+  const history=aiConversationHistory.slice(-8);
+  const {data,error}=await pulseClient.functions.invoke('finance-assistant',{body:{message:raw,context:buildAssistantFinancialContext(),history}});
+  if(error)throw new Error(error.message||'Не удалось связаться с финансовым помощником.');
+  if(data?.error)throw new Error(data.error);
+  const answer=String(data?.answer||'').trim();if(!answer)throw new Error('Помощник не вернул ответ. Попробуй ещё раз.');
+  aiConversationHistory.push({role:'user',content:raw},{role:'assistant',content:answer});aiConversationHistory=aiConversationHistory.slice(-8);
+  typing.remove();aiAddMessage('bot',answer);
+  if(fromVoice&&db.settings?.voiceReplies)speakAssistantText(answer);else if(fromVoice)setVoiceStatus('Ответ готов. Включи озвучивание ответов в настройках, чтобы услышать его.','idle');
+ }catch(error){
+  typing.remove();const message=String(error?.message||'Не удалось получить ответ от помощника.');
+  aiAddMessage('bot',message);
+  if(fromVoice)setVoiceStatus(message,'error');
+  console.error('Pulse AI assistant request failed',error);
+ }finally{if(sendButton)sendButton.disabled=false}
+}
 function aiQuick(q){$('aiQuestion').value=q;askAssistant()}
 let aiVoiceMode=false,aiRecognition=null,aiListening=false,aiVoiceStopRequested=false,aiVoiceTranscript='',aiVoiceStopTimer=null;function setVoiceStatus(t,state){let e=$('aiVoiceStatus');if(e){e.textContent=t;e.dataset.state=state||'idle'}}function getAssistantVoice(){if(!('speechSynthesis'in window))return null;let voices=window.speechSynthesis.getVoices().filter(v=>/^ru([_-]|$)/i.test(v.lang||''));let wanted=db.settings?.assistantVoice||'auto';if(wanted!=='auto'){let exact=voices.find(v=>v.name===wanted);if(exact)return exact}let female=/milena|алёна|алена|ирина|татьяна|светлана|юлия|жен|female/i;let preferred=voices.find(v=>female.test(v.name));return preferred||voices.find(v=>/google/i.test(v.name))||voices[0]||null}function refreshAssistantVoices(){let el=$('assistantVoiceSetting');if(!el||!('speechSynthesis'in window))return;let voices=window.speechSynthesis.getVoices().filter(v=>/^ru([_-]|$)/i.test(v.lang||''));let selected=db.settings?.assistantVoice||'auto';el.innerHTML='<option value="auto">Автоматически — женский</option>'+voices.map(v=>'<option value="'+esc(v.name)+'">'+esc(v.name)+' ('+esc(v.lang)+')</option>').join('');el.value=voices.some(v=>v.name===selected)?selected:'auto'}function speakAssistantText(t){if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance){toast('Озвучивание не поддерживается браузером');return}window.speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(String(t).replace(/\\s+/g,' ').trim());u.lang='ru-RU';let voice=getAssistantVoice();if(voice)u.voice=voice;u.rate=.94;u.pitch=1.04;u.volume=1;u.onstart=()=>setVoiceStatus('Читаю ответ вслух…','speaking');u.onend=()=>setVoiceStatus('Готова помочь.','idle');u.onerror=()=>setVoiceStatus('Не удалось воспроизвести ответ.','error');window.speechSynthesis.speak(u)}function resetAIMic(){let b=$('aiMic');if(b)b.innerHTML='<svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="2.75" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.25M8.5 21.25h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 function finishAssistantVoice(text,submit=true){
@@ -2455,7 +2500,7 @@ async function assistantVoice(){
   r.start();
  }catch(e){aiListening=false;aiVoiceMode=false;aiRecognition=null;resetAIMic();setVoiceStatus('Не удалось запустить микрофон. Проверь разрешения браузера.','error')}
 }
-function clearAIChat(){aiPrevQuery='';$('aiMessages').innerHTML='<div class="ai-welcome"><b>Начнём заново.</b>Спроси про баланс, расходы, долги, бюджет, цели или платежи.</div>'}
+function clearAIChat(){aiPrevQuery='';aiConversationHistory=[];$('aiMessages').innerHTML='<div class="ai-welcome"><b>Начнём заново.</b>Спроси про баланс, расходы, долги, бюджет, цели или платежи.</div>'}
 function toggleAssistant(){$('assistantPanel').classList.toggle('open');if($('assistantPanel').classList.contains('open'))setTimeout(()=>$('aiQuestion').focus(),80)}
 if('speechSynthesis'in window){window.speechSynthesis.onvoiceschanged=refreshAssistantVoices;setTimeout(refreshAssistantVoices,300)}
 $('aiQuestion').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();askAssistant()}});
